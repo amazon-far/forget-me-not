@@ -1,0 +1,23 @@
+{
+ "kind": "torque_caps",
+ "method": "Peak torques of the motors per joint type.",
+ "units": "Nm per joint type",
+ "caps": {
+  "hip_pitch": 88.0,
+  "hip_roll": 139.0,
+  "hip_yaw": 88.0,
+  "knee": 139.0,
+  "ankle_pitch": 80.0,
+  "ankle_roll": 50.0,
+  "waist_yaw": 88.0,
+  "waist_roll": 50.0,
+  "waist_pitch": 80.0,
+  "shoulder_pitch": 30.0,
+  "shoulder_roll": 30.0,
+  "shoulder_yaw": 30.0,
+  "elbow": 30.0,
+  "wrist_roll": 25.0,
+  "wrist_pitch": 13.4,
+  "wrist_yaw": 13.4
+ }
+}

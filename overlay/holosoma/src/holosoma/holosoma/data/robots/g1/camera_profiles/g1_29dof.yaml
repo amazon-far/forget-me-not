@@ -1,0 +1,7 @@
+robot: g1_29dof
+# The offsets are added to the roll, pitch, yaw and position of the head camera mount of the URDF.
+offsets:
+  d_roll_deg: 0.0
+  d_pitch_deg: 0.0
+  d_yaw_deg: 0.0
+  d_xyz_m: [0.0, 0.0, 0.0]

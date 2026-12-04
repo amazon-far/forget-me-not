@@ -1,0 +1,175 @@
+name: g1_29dof
+robot_model: g1_29dof
+about: A Unitree G1 with 29 joints and one depth camera on the head. All offsets of a single robot unit are zero.
+
+datasets:
+  joint_velocity_noise:
+    kind: read_noise
+    rms: data/g1_29dof/joint_velocity_noise.json
+    source: "Noise level of the joint speed readings per joint group and speed, fitted to a real Unitree G1 while it walked."
+  joint_velocity_noise_mix:
+    kind: read_noise
+    rms: data/g1_29dof/joint_velocity_noise.json
+    shape: data/g1_29dof/joint_velocity_noise_shape.json
+    source: "The same noise level in a heavy-tailed shape."
+  joint_velocity_noise_quiet:
+    kind: read_noise
+    rms: data/g1_29dof/joint_velocity_noise_quiet.json
+    source: "The noise level without the readings close to a touch-down of the same leg, for configs that model the vibration of the gear train."
+  joint_velocity_noise_quiet_mix:
+    kind: read_noise
+    rms: data/g1_29dof/joint_velocity_noise_quiet.json
+    shape: data/g1_29dof/joint_velocity_noise_shape.json
+    source: "The quiet noise level in the heavy-tailed shape."
+  motor_thermal_fit:
+    kind: thermal_fit
+    file: data/g1_29dof/motor_thermal_fit.json
+    source: "Heating and cooling fit of the motor windings per joint, from logs of a real Unitree G1."
+  data_sheet:
+    kind: torque_caps
+    file: data/g1_29dof/torque_limits.json
+    source: "Peak torques of the motors per joint type."
+  tall_boxes:
+    kind: box_set
+    file: data/g1_29dof/tall_boxes.json
+    source: "Two tall cardboard boxes, 124 cm and 93 cm high."
+  tall_box_93cm:
+    kind: box_set
+    file: data/g1_29dof/tall_box_93cm.json
+    source: "The 93 cm cardboard box alone."
+
+# A config with robot_profile: g1_29dof reads a value of this file as '@robot:<section>.<name>'.
+values:
+  joint_read_noise:
+    table: {value: joint_velocity_noise, kind: measured, source: Name of a joint speed noise table (see datasets).}
+    table_mix: {value: joint_velocity_noise_mix, kind: measured, source: Name of a joint speed noise table (see datasets).}
+    table_quiet: {value: joint_velocity_noise_quiet, kind: measured, source: Name of a joint speed noise table (see datasets).}
+    table_quiet_mix: {value: joint_velocity_noise_quiet_mix, kind: measured, source: Name of a joint speed noise table (see datasets).}
+    scale_range: {value: [0.0, 0.9], kind: range, source: Training range of the scale on the joint speed noise table.}
+    scale_range_mix: {value: [0.0, 1.0], kind: range, source: Training range of the scale on the joint speed noise table.}
+    rest_bias_range: {value: [-0.03, 0.03], kind: range, source: 'Training range of a constant joint speed offset in rad/s, centred on zero.'}
+  sensor_noise:
+    gyro_std: {value: [0.014, 0.014, 0.014], kind: range, source: Noise level of the sensor reading of a real Unitree G1 at rest.}
+    dof_vel_std: {value: 0.024, kind: range, source: Noise level of the sensor reading of a real Unitree G1 at rest.}
+    dof_vel_std_per_joint: {value: [0.024, 0.024, 0.024, 0.071, 0.024, 0.024, 0.024, 0.024, 0.024, 0.071, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024], kind: range, source: 'Noise level of the joint speed reading per joint at rest, equal on the left and the right side.'}
+  imu:
+    pitch_bias_deg_range: {value: [-2.0, 2.0], kind: range, source: 'Training range of the pitch offset of the IMU in degrees, centred on zero.'}
+    gyro_bias_deg_s: {value: [0.0, 0.0, 0.0], kind: measured, source: 'Centre of the gyro bias in deg/s, zero for a generic robot.'}
+    gyro_bias_range_deg_s: {value: [0.3, 0.3, 0.3], kind: range, source: 'Half width of the gyro bias in deg/s, drawn per episode.'}
+  actuator:
+    kp_range: {value: [0.7, 1.3], kind: design, source: Training range of the scale on the position gain.}
+    kd_range: {value: [0.7, 1.3], kind: design, source: Training range of the scale on the damping gain.}
+    kd_joint_ranges:
+      ankle_pitch: {value: [1.4, 2.6], kind: range, source: 'Training range of the damping scale of this joint, which follows the linkage of the robot type.'}
+      ankle_roll: {value: [0.385, 0.715], kind: range, source: 'Training range of the damping scale of this joint, which follows the linkage of the robot type.'}
+      waist_roll: {value: [0.385, 0.715], kind: range, source: 'Training range of the damping scale of this joint, which follows the linkage of the robot type.'}
+      waist_pitch: {value: [1.05, 1.95], kind: range, source: 'Training range of the damping scale of this joint, which follows the linkage of the robot type.'}
+    kd_waist_roll_real: {value: [0.15, 0.7], kind: range, source: 'Training range of the damping scale of the waist roll joint, which follows the linkage of the robot type.'}
+    joint_friction_joints: {value: [left_hip_yaw_joint, right_hip_yaw_joint, left_hip_pitch_joint, right_hip_pitch_joint, left_knee_joint, right_knee_joint, left_ankle_pitch_joint, right_ankle_pitch_joint], kind: measured, source: Joints that get a random dry friction.}
+    joint_friction_range: {value: [0.0, 8.0], kind: range, source: Training range of the dry friction of these joints in Nm.}
+    ankle_pitch_friction_range: {value: [0.0, 4.0], kind: range, source: Training range of the dry friction of the ankle pitch joints in Nm.}
+    torque_caps: {value: data_sheet, kind: measured, source: Name of the torque limit table (see datasets).}
+  body:
+    added_mass_range: {value: [-1.0, 3.0], kind: range, source: 'Training range of the mass added to the torso in kg, the default of the public holosoma repository.'}
+  timing:
+    action_delay_substeps_max: {value: 8, kind: design, source: 'Range of a delay in simulation steps, starting at zero.'}
+    action_delay_min_bound: {value: 4, kind: range, source: 'Range of a delay in simulation steps, starting at zero.'}
+    depth_latency_steps: {value: [0, 5], kind: range, source: 'Range of a delay in simulation steps, starting at zero.'}
+  gear_ring:
+    f_sag_hz: {value: [23.0, 33.0], kind: range, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    f_lat_hz: {value: [33.0, 43.0], kind: range, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    zeta_sag: {value: [0.22, 0.65], kind: range, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    zeta_lat: {value: [0.16, 0.48], kind: range, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    amp_sag: {value: 4.2, kind: measured, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    amp_lat: {value: 5.0, kind: measured, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    k_ep: {value: [0.3, 1.6], kind: design, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    free_share: {value: 0.1, kind: design, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    sigma: {value: 0.5, kind: measured, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    p_pos: {value: [0.6, 0.85], kind: range, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    beta: {value: [0.0, 0.6], kind: range, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    gamma: {value: [0.0, 0.4], kind: range, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    v_ref: {value: 1.3, kind: measured, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    gain_hip_pitch: {value: -0.42, kind: measured, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    gain_ankle_pitch: {value: 0.9, kind: measured, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    gain_hip_yaw: {value: 0.4, kind: measured, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    gain_hip_roll: {value: 0.2, kind: measured, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    gain_jitter: {value: [0.7, 1.3], kind: design, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    on_n: {value: 10.0, kind: design, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    min_air_substeps: {value: 20, kind: measured, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+    play_substeps: {value: 4, kind: design, source: 'Parameter of the model of the gear train''s vibration at touch-down, fitted to a real Unitree G1.'}
+  motor_thermal:
+    fit: {value: motor_thermal_fit, kind: measured, source: Name of the motor heat fit (see datasets).}
+    a_scale_range: {value: [0.7, 1.3], kind: range, source: Parameter of the motor heat model.}
+    tc_scale_range: {value: [0.7, 1.3], kind: range, source: Parameter of the motor heat model.}
+    start_c_range: {value: [40.0, 90.0], kind: range, source: Parameter of the motor heat model.}
+    housing_c_range: {value: [35.0, 50.0], kind: range, source: Parameter of the motor heat model.}
+    cut_c: {value: 131.0, kind: measured, source: Parameter of the motor heat model.}
+    warn_c: {value: 109.0, kind: measured, source: Parameter of the motor heat model.}
+  safety:
+    torque_stop_frac: {value: 0.95, kind: design, source: Rule of the safety watchdog of the robot.}
+    torque_stop_hold_steps: {value: 25, kind: design, source: Rule of the safety watchdog of the robot.}
+    joint_limit_margin_rad: {value: 0.1, kind: design, source: Rule of the safety watchdog of the robot.}
+    joint_limit_hold_steps: {value: 3, kind: design, source: Rule of the safety watchdog of the robot.}
+    joint_speed_frac: {value: 1.0, kind: design, source: Rule of the safety watchdog of the robot.}
+    joint_speed_hold_steps: {value: 3, kind: design, source: Rule of the safety watchdog of the robot.}
+    tilt_stop_rad: {value: 0.6, kind: design, source: Rule of the safety watchdog of the robot.}
+  camera:
+    mount_profile: {value: g1_29dof, kind: measured, source: 'Name of the camera mount file, which holds zero offsets against the design mount.'}
+    mount_position: {value: [0.0576235, 0.01753, 0.42987], kind: measured, source: 'Design position of the head camera on the torso in m, from the URDF of the robot.'}
+    mount_orientation: {value: [0.65925248, 0.25570719, -0.25570719, -0.65925248], kind: measured, source: 'Design orientation of the head camera as a quaternion (w, x, y, z), from the URDF of the robot.'}
+    depth_model:
+      pitch_deg: {value: [-5.04009, 5.04009], kind: range, source: 'Training range of the pitch error of the camera mount in degrees, centred on zero.'}
+      yaw_deg: {value: [-3.0, 3.0], kind: range, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+      roll_deg: {value: [-3.0, 3.0], kind: range, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+      offset_m: {value: [-0.05, 0.05], kind: range, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+      k: {value: [0.0015, 0.0045], kind: range, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+      correlated: {value: [0.56, 0.9], kind: range, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+      correlation_px: {value: 4, kind: design, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+      edge_blur_px_per_m: {value: [0.28, 1.22], kind: range, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+      robot_hole_m: {value: [0.16, 0.4], kind: range, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+      left_band_px: {value: [0.0, 1.0], kind: range, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+      range_bias_frac: {value: [-0.0315, 0.0315], kind: range, source: 'Training range of the range bias of the depth camera as a fraction, centred on zero.'}
+      range_bias_wave: {value: [0.006, 0.024], kind: range, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+      hole_prob: {value: [0.0, 0.0036], kind: range, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+      blob_prob: {value: [0.0, 0.7], kind: range, source: 'Training range of the depth noise model, fitted to the type of the depth camera.'}
+    depth_model_refit:
+      robot_drop_prob: {value: [0.1, 0.45], kind: range, source: 'Training range of the depth noise model, a second fit to the type of the depth camera.'}
+      robot_hole_m: {value: [0.1, 0.3], kind: range, source: 'Training range of the depth noise model, a second fit to the type of the depth camera.'}
+      min_z_range: {value: [0.1, 0.2], kind: range, source: 'Training range of the depth noise model, a second fit to the type of the depth camera.'}
+      edge_snap_ratio: {value: [0.25, 0.5], kind: range, source: 'Training range of the depth noise model, a second fit to the type of the depth camera.'}
+      fatten_prob: {value: [0.05, 0.45], kind: range, source: 'Training range of the depth noise model, a second fit to the type of the depth camera.'}
+      left_band_px: {value: [-1.0, 1.0], kind: range, source: 'Training range of the depth noise model, a second fit to the type of the depth camera.'}
+      correlated: {value: [0.7, 0.95], kind: range, source: 'Training range of the depth noise model, a second fit to the type of the depth camera.'}
+      correlation_px: {value: 6, kind: measured, source: 'Training range of the depth noise model, a second fit to the type of the depth camera.'}
+      range_bias_frac: {value: [-0.0175, 0.0175], kind: range, source: 'Training range of the range bias of the depth camera as a fraction, centred on zero.'}
+    thin_occluder:
+      occluder_prob: {value: 0.25, kind: measured, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_count: {value: [1, 3], kind: range, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_top_share: {value: 0.6, kind: measured, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_width_px: {value: [1.5, 6.0], kind: range, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_halo_px: {value: [1.0, 8.0], kind: range, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_halo_other: {value: 0.6, kind: measured, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_left_share: {value: 0.75, kind: measured, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_depth_m: {value: [0.05, 0.19], kind: range, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_bend_px: {value: 8.0, kind: measured, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_period_s: {value: [0.5, 2.0], kind: range, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_sway_px: {value: 6.0, kind: measured, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_swing_deg: {value: 15.0, kind: measured, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_fade_prob: {value: 0.5, kind: measured, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_core_hole: {value: [0.1, 0.6], kind: range, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_ragged_px: {value: 1.8, kind: measured, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_blob_prob: {value: 0.3, kind: measured, source: 'Thin occluders close to the camera, such as straps or cables.'}
+      occluder_blob_px: {value: [2.0, 5.0], kind: range, source: 'Thin occluders close to the camera, such as straps or cables.'}
+  boxes:
+    small_box_centre_half: {value: [0.1725, 0.1725, 0.1725], kind: measured, source: Half size of the small box of the box task in m.}
+    tall_box_set: {value: tall_boxes, kind: measured, source: Name of a box set of the box task (see datasets).}
+    box_93_set: {value: tall_box_93cm, kind: measured, source: Name of a box set of the box task (see datasets).}
+  realism_block:
+    camera_profile: {value: g1_29dof, kind: measured, source: Input of the config generator for the realism settings.}
+    depth_knobs: {value: {correlated: [[0.7, 0.9], [0.0, 0.9]], edge_blur_px_per_m: [[0.35, 1.15], [0.0, 1.5]], robot_hole_m: [[0.2, 0.4], [0.0, 0.4]], left_band_px: [[0.0, 1.0], [0.0, 1.0]], range_bias_frac: [[-0.015, 0.015], [-0.03, 0.03]], range_bias_wave: [[0.0075, 0.0225], [0.0, 0.03]], hole_prob: [[0.0, 0.002], [0.0, 0.01]]}, kind: measured, source: Input of the config generator for the realism settings.}
+    material_holes: {value: {mats: [[0.025, 0.075], [0.0, 0.1]], stairs: [[0.2, 0.6], [0.0, 0.8]], posts: [[0.005, 0.015], [0.0, 0.02]]}, kind: measured, source: Input of the config generator for the realism settings.}
+    mount_w0: {value: {pitch_deg: [-3.0, 3.0], yaw_deg: [-3.0, 3.0], roll_deg: [-3.0, 3.0], offset_m: [-0.05, 0.05]}, kind: range, source: Input of the config generator for the realism settings.}
+    dof_vel_std_measured: {value: 0.015, kind: measured, source: Input of the config generator for the realism settings.}
+    gyro_std_measured: {value: 0.007, kind: measured, source: Input of the config generator for the realism settings.}
+    base_dof_vel_noise: {value: 0.1, kind: design, source: Input of the config generator for the realism settings.}
+    hip_yaw_friction: {value: {joint_names: [left_hip_yaw_joint, right_hip_yaw_joint], frictionloss_range: [0.0, 8.0]}, kind: range, source: Input of the config generator for the realism settings.}

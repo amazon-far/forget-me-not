@@ -1,0 +1,117 @@
+{
+ "kind": "read_noise_shape",
+ "method": "Shape of the heavy-tailed joint speed noise per joint group: a core part, the share of the wide part and its width.",
+ "columns": [
+  "core",
+  "p",
+  "wide"
+ ],
+ "joint_groups": [
+  "hip_pitch",
+  "hip_roll",
+  "hip_yaw",
+  "knee",
+  "ankle_pitch",
+  "ankle_roll",
+  "hip_pitch",
+  "hip_roll",
+  "hip_yaw",
+  "knee",
+  "ankle_pitch",
+  "ankle_roll",
+  "waist_yaw",
+  "waist_roll",
+  "waist_pitch",
+  "sh_pitch",
+  "sh_roll",
+  "sh_yaw",
+  "elbow",
+  "wrist_roll",
+  "wrist_py",
+  "wrist_py",
+  "sh_pitch",
+  "sh_roll",
+  "sh_yaw",
+  "elbow",
+  "wrist_roll",
+  "wrist_py",
+  "wrist_py"
+ ],
+ "groups": {
+  "hip_pitch": [
+   0.499,
+   0.0872,
+   2.976
+  ],
+  "hip_roll": [
+   0.453,
+   0.1012,
+   2.839
+  ],
+  "hip_yaw": [
+   0.453,
+   0.1043,
+   2.797
+  ],
+  "knee": [
+   0.382,
+   0.1106,
+   2.806
+  ],
+  "ankle_pitch": [
+   0.303,
+   0.1417,
+   2.55
+  ],
+  "ankle_roll": [
+   0.332,
+   0.1342,
+   2.596
+  ],
+  "waist_yaw": [
+   0.408,
+   0.1235,
+   2.629
+  ],
+  "waist_roll": [
+   0.308,
+   0.186,
+   2.227
+  ],
+  "waist_pitch": [
+   0.467,
+   0.1074,
+   2.737
+  ],
+  "sh_pitch": [
+   0.449,
+   0.1007,
+   2.851
+  ],
+  "sh_roll": [
+   0.43,
+   0.1067,
+   2.797
+  ],
+  "sh_yaw": [
+   0.476,
+   0.0802,
+   3.142
+  ],
+  "elbow": [
+   0.405,
+   0.1095,
+   2.792
+  ],
+  "wrist_roll": [
+   0.427,
+   0.0771,
+   3.284
+  ],
+  "wrist_py": [
+   0.494,
+   0.0748,
+   3.218
+  ]
+ }
+}

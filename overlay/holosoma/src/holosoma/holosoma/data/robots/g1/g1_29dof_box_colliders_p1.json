@@ -1,0 +1,11 @@
+{
+ "robot": "g1_29dof",
+ "source": "Box-only copies of the five box-contact geoms of g1_29dof.xml (left / right_elbow_yaw_collision, torso_collision1-3, the same capsules), so that a collider curriculum can park them per world without touching the robot's own collision geoms",
+ "colliders": [
+  {"name": "left_elbow_yaw_box_p1", "body": "left_elbow_link", "type": "capsule", "pos": [0.055, 0.0, -0.01], "quat": [0.70710678, 0.0, 0.70710678, 0.0], "size": [0.035, 0.065]},
+  {"name": "right_elbow_yaw_box_p1", "body": "right_elbow_link", "type": "capsule", "pos": [0.055, 0.0, -0.01], "quat": [0.70710678, 0.0, 0.70710678, 0.0], "size": [0.035, 0.065]},
+  {"name": "torso_box_p1_1", "body": "torso_link", "type": "capsule", "pos": [0.005, 0.0, 0.22], "quat": [0.70710678, -0.70710678, 0.0, 0.0], "size": [0.073, 0.032]},
+  {"name": "torso_box_p1_2", "body": "torso_link", "type": "capsule", "pos": [0.005, 0.0, 0.13], "quat": [0.70710678, -0.70710678, 0.0, 0.0], "size": [0.07, 0.028]},
+  {"name": "torso_box_p1_3", "body": "torso_link", "type": "capsule", "pos": [0.005, 0.0, 0.06], "quat": [0.70710678, -0.70710678, 0.0, 0.0], "size": [0.065, 0.02]}
+ ]
+}

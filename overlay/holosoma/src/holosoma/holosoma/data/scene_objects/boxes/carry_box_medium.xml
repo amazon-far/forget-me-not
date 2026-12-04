@@ -1,0 +1,8 @@
+<!-- The environment sets the pose of this box, so contacts are off and gravity is compensated. -->
+<mujoco model="carry_box_medium">
+  <worldbody>
+    <body name="baseLink" gravcomp="1">
+      <geom name="geom" type="box" size="0.18 0.23 0.15" mass="1.0" group="0" contype="0" conaffinity="0" rgba="0.76 0.60 0.42 1"/>
+    </body>
+  </worldbody>
+</mujoco>

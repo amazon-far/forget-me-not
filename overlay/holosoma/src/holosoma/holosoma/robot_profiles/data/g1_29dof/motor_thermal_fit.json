@@ -1,0 +1,153 @@
+{
+ "kind": "thermal_fit",
+ "method": "Heating and cooling fit of the motor windings per joint, from logs of a real Unitree G1. Per motor: dT/dt = a tau^2 (1 + 0.0039 (T - 40)) - (T - T0) / tc.",
+ "units": "a C/s/Nm^2, tc s",
+ "fit": {
+  "left_hip_pitch_joint": [
+   0.001144,
+   20.16
+  ],
+  "left_hip_roll_joint": [
+   0.0008734,
+   27.0
+  ],
+  "left_hip_yaw_joint": [
+   0.001144,
+   20.16
+  ],
+  "left_knee_joint": [
+   0.00164,
+   19.4
+  ],
+  "left_ankle_pitch_joint": [
+   0.001671,
+   13.49
+  ],
+  "left_ankle_roll_joint": [
+   0.01144,
+   24.02
+  ],
+  "right_hip_pitch_joint": [
+   0.001044,
+   20.75
+  ],
+  "right_hip_roll_joint": [
+   0.001089,
+   23.18
+  ],
+  "right_hip_yaw_joint": [
+   0.001044,
+   20.75
+  ],
+  "right_knee_joint": [
+   0.00158,
+   19.4
+  ],
+  "right_ankle_pitch_joint": [
+   0.00214,
+   14.41
+  ],
+  "right_ankle_roll_joint": [
+   0.01319,
+   23.63
+  ],
+  "waist_yaw_joint": [
+   0.003426,
+   15.16
+  ],
+  "waist_roll_joint": [
+   0.01148,
+   13.67
+  ],
+  "waist_pitch_joint": [
+   0.004037,
+   13.11
+  ],
+  "left_shoulder_pitch_joint": [
+   0.01901,
+   15.45
+  ],
+  "left_shoulder_roll_joint": [
+   0.02135,
+   14.82
+  ],
+  "left_shoulder_yaw_joint": [
+   0.01901,
+   15.45
+  ],
+  "left_elbow_joint": [
+   0.01888,
+   14.37
+  ],
+  "left_wrist_roll_joint": [
+   0.02028,
+   14.34
+  ],
+  "left_wrist_pitch_joint": [
+   0.25,
+   10.7
+  ],
+  "left_wrist_yaw_joint": [
+   0.1396,
+   10.18
+  ],
+  "right_shoulder_pitch_joint": [
+   0.02081,
+   14.47
+  ],
+  "right_shoulder_roll_joint": [
+   0.02757,
+   14.23
+  ],
+  "right_shoulder_yaw_joint": [
+   0.02081,
+   14.47
+  ],
+  "right_elbow_joint": [
+   0.0218,
+   14.37
+  ],
+  "right_wrist_roll_joint": [
+   0.0165,
+   16.08
+  ],
+  "right_wrist_pitch_joint": [
+   0.22,
+   11.3
+  ],
+  "right_wrist_yaw_joint": [
+   0.1483,
+   10.98
+  ]
+ },
+ "borrowed": {
+  "hip_yaw": "hip_pitch",
+  "shoulder_yaw": "shoulder_pitch"
+ },
+ "replaced": {
+  "knee_hold": {
+   "left_knee_joint": [
+    0.00164,
+    19.4
+   ],
+   "right_knee_joint": [
+    0.00158,
+    19.4
+   ]
+  },
+  "knee_joint_fit": [
+   0.00177,
+   15.0
+  ],
+  "wrist_pitch_hold": {
+   "left_wrist_pitch_joint": [
+    0.25,
+    10.7
+   ],
+   "right_wrist_pitch_joint": [
+    0.22,
+    11.3
+   ]
+  }
+ }
+}

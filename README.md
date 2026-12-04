@@ -1,17 +1,56 @@
-## My Project
+# Forget-Me-Not: Long-horizon Visual Memory for Humanoid Control with Large-Scale Reinforcement Learning
 
-TODO: Fill this README out!
+This repository provides the implementation for the paper:
 
-Be sure to:
+[Forget-Me-Not: Long-horizon Visual Memory for Humanoid Control with Large-Scale Reinforcement Learning](https://forget-me-not-rl.github.io/)\
+Nico Bohlinger, Jan Peters, Carmelo Sferrazza
 
-* Change the title in this README
-* Edit your repository description on GitHub
+[Paper](https://arxiv.org/abs/2612.12774) / [Project page](https://forget-me-not-rl.github.io/)
 
-## Security
+![Forget-Me-Not](assets/teaser.gif)
 
-See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
+## Overview
+
+Forget-Me-Not is an architecture that maintains a long-horizon visual memory for reinforcement learning policies, managing memory entries by their attention scores rather than first-in-first-out. This repository contains the JAX training and evaluation code for the Unitree G1 with a single depth camera across our three tasks, built on top of [holosoma](https://github.com/amazon-far/holosoma).
+
+## Getting Started
+
+```bash
+git clone --recurse-submodules https://github.com/amazon-far/forget-me-not.git
+cd forget-me-not
+bash scripts/install.sh
+source .venv/bin/activate
+```
+
+Train Forget-Me-Not on stepping stones without box, stepping stones with box, and motion tracking:
+
+```bash
+python experiments/run.py configs/stones/fgn.yaml --devices 8 --seed 42
+python experiments/run.py configs/stones_box/fgn.yaml --devices 8 --seed 42
+python experiments/run.py configs/tracking/fgn.yaml --devices 8 --seed 42
+```
+
+Here, `--devices` sets the number of GPUs and `--seed` sets the random seed. The motion tracking task loads reference motions from the directory specified by `HOLOSOMA_BONES_ROOT`, following the format documented in `forget_me_not/environments/jax/tracking/bones.py`. The Bones-SEED dataset is not included and has to be obtained separately under its own license.
+
+The `configs/` directory also includes YAML files for all baselines and alternative memory backbones evaluated in the paper.
+
+Checkpoints are saved to `logs/train/forget-me-not/<run>/model_<iteration>.pt`. To evaluate a checkpoint on the stepping stones tasks, run:
+
+```bash
+python experiments/eval.py CHECKPOINT --output eval.json
+```
+
+## Citation
+
+```bibtex
+@article{bohlinger2026forget,
+  title={Forget-Me-Not: Long-horizon visual memory for humanoid control with large-scale reinforcement learning},
+  author={Bohlinger, Nico and Peters, Jan and Sferrazza, Carmelo},
+  journal={arXiv preprint arXiv:2612.12774},
+  year={2026}
+}
+```
 
 ## License
 
-This project is licensed under the Apache-2.0 License.
-
+This code is released under the Apache-2.0 license. See LICENSE for details.

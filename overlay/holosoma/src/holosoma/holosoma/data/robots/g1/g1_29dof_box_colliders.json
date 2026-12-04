@@ -1,0 +1,604 @@
+{
+ "robot": "g1_29dof",
+ "source": "experiments/fit_box_colliders.py (the visual meshes)",
+ "colliders": [
+  {
+   "name": "pelvis_box_contact",
+   "body": "pelvis",
+   "type": "box",
+   "pos": [
+    0.00113,
+    3e-05,
+    -0.07506
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.05775,
+    0.06707,
+    0.07644
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "waist_yaw_box_contact",
+   "body": "waist_yaw_link",
+   "type": "box",
+   "pos": [
+    0.00249,
+    -1e-05,
+    0.02545
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.03688,
+    0.04004,
+    0.02561
+   ],
+   "vertex_cover": 0.998
+  },
+  {
+   "name": "torso_chest_box_contact",
+   "body": "torso_link",
+   "type": "box",
+   "pos": [
+    0.00517,
+    -9e-05,
+    0.16208
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.07308,
+    0.10064,
+    0.16071
+   ],
+   "vertex_cover": 0.996
+  },
+  {
+   "name": "torso_head_box_contact",
+   "body": "torso_link",
+   "type": "box",
+   "pos": [
+    0.0091,
+    3e-05,
+    0.40836
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.06842,
+    0.05498,
+    0.07657
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "left_hip_pitch_box_contact",
+   "body": "left_hip_pitch_link",
+   "type": "capsule",
+   "pos": [
+    -0.00134,
+    0.04245,
+    -0.02521
+   ],
+   "quat": [
+    0.618798,
+    0.188577,
+    -0.431485,
+    0.628768
+   ],
+   "size": [
+    0.05695,
+    0.00751
+   ],
+   "vertex_cover": 0.988
+  },
+  {
+   "name": "left_hip_roll_box_contact",
+   "body": "left_hip_roll_link",
+   "type": "box",
+   "pos": [
+    0.0268,
+    -0.00018,
+    -0.03986
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.05253,
+    0.04875,
+    0.08426
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "left_hip_yaw_box_contact",
+   "body": "left_hip_yaw_link",
+   "type": "capsule",
+   "pos": [
+    -0.03751,
+    -0.00125,
+    -0.10503
+   ],
+   "quat": [
+    0.142955,
+    -0.19845,
+    0.021103,
+    -0.9694
+   ],
+   "size": [
+    0.05895,
+    0.07143
+   ],
+   "vertex_cover": 0.94
+  },
+  {
+   "name": "left_knee_box_contact",
+   "body": "left_knee_link",
+   "type": "capsule",
+   "pos": [
+    0.01059,
+    -0.00307,
+    -0.1373
+   ],
+   "quat": [
+    0.028091,
+    0.003399,
+    0.026721,
+    0.999242
+   ],
+   "size": [
+    0.05597,
+    0.11898
+   ],
+   "vertex_cover": 0.977
+  },
+  {
+   "name": "left_ankle_roll_box_contact",
+   "body": "left_ankle_roll_link",
+   "type": "box",
+   "pos": [
+    0.03855,
+    1e-05,
+    -0.00647
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.10356,
+    0.03675,
+    0.02893
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "right_hip_pitch_box_contact",
+   "body": "right_hip_pitch_link",
+   "type": "capsule",
+   "pos": [
+    -0.00127,
+    -0.04238,
+    -0.0253
+   ],
+   "quat": [
+    0.617103,
+    -0.188406,
+    -0.43266,
+    -0.629676
+   ],
+   "size": [
+    0.05683,
+    0.00761
+   ],
+   "vertex_cover": 0.988
+  },
+  {
+   "name": "right_hip_roll_box_contact",
+   "body": "right_hip_roll_link",
+   "type": "box",
+   "pos": [
+    0.0268,
+    0.00018,
+    -0.03986
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.05253,
+    0.04875,
+    0.08426
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "right_hip_yaw_box_contact",
+   "body": "right_hip_yaw_link",
+   "type": "capsule",
+   "pos": [
+    -0.03766,
+    0.00124,
+    -0.10498
+   ],
+   "quat": [
+    0.139249,
+    0.19818,
+    0.02087,
+    0.969999
+   ],
+   "size": [
+    0.05905,
+    0.07133
+   ],
+   "vertex_cover": 0.941
+  },
+  {
+   "name": "right_knee_box_contact",
+   "body": "right_knee_link",
+   "type": "capsule",
+   "pos": [
+    0.0105,
+    0.00317,
+    -0.13723
+   ],
+   "quat": [
+    0.030429,
+    -0.003743,
+    0.026572,
+    -0.999177
+   ],
+   "size": [
+    0.05595,
+    0.11905
+   ],
+   "vertex_cover": 0.977
+  },
+  {
+   "name": "right_ankle_roll_box_contact",
+   "body": "right_ankle_roll_link",
+   "type": "box",
+   "pos": [
+    0.03853,
+    -1e-05,
+    -0.00648
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.10359,
+    0.03675,
+    0.02892
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "left_shoulder_pitch_box_contact",
+   "body": "left_shoulder_pitch_link",
+   "type": "box",
+   "pos": [
+    2e-05,
+    0.03688,
+    -0.00484
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.03103,
+    0.03688,
+    0.04478
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "left_shoulder_roll_box_contact",
+   "body": "left_shoulder_roll_link",
+   "type": "capsule",
+   "pos": [
+    -0.003,
+    0.0042,
+    -0.02301
+   ],
+   "quat": [
+    0.002893,
+    -0.187263,
+    0.067288,
+    -0.979998
+   ],
+   "size": [
+    0.05191,
+    0.01339
+   ],
+   "vertex_cover": 0.993
+  },
+  {
+   "name": "left_shoulder_yaw_box_contact",
+   "body": "left_shoulder_yaw_link",
+   "type": "capsule",
+   "pos": [
+    0.00979,
+    -0.00062,
+    -0.03953
+   ],
+   "quat": [
+    0.509408,
+    -0.129647,
+    0.10046,
+    0.84475
+   ],
+   "size": [
+    0.04982,
+    0.02761
+   ],
+   "vertex_cover": 0.957
+  },
+  {
+   "name": "left_elbow_box_contact",
+   "body": "left_elbow_link",
+   "type": "capsule",
+   "pos": [
+    0.03893,
+    0.01202,
+    -0.00679
+   ],
+   "quat": [
+    0.642275,
+    0.133788,
+    0.748984,
+    -0.092771
+   ],
+   "size": [
+    0.03784,
+    0.03122
+   ],
+   "vertex_cover": 0.984
+  },
+  {
+   "name": "left_wrist_roll_box_contact",
+   "body": "left_wrist_roll_link",
+   "type": "sphere",
+   "pos": [
+    0.02616,
+    0.0012,
+    -0.00049
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.03952
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "left_wrist_pitch_box_contact",
+   "body": "left_wrist_pitch_link",
+   "type": "capsule",
+   "pos": [
+    0.02302,
+    -0.00065,
+    -0.00036
+   ],
+   "quat": [
+    0.256957,
+    -0.646805,
+    0.264383,
+    -0.667621
+   ],
+   "size": [
+    0.03479,
+    0.01694
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "left_hand_box_contact",
+   "body": "left_wrist_yaw_link",
+   "type": "box",
+   "pos": [
+    0.08332,
+    -0.00201,
+    0.01024
+   ],
+   "quat": [
+    0.992862,
+    0.0,
+    0.0,
+    -0.119265
+   ],
+   "size": [
+    0.0958,
+    0.02127,
+    0.05269
+   ],
+   "vertex_cover": 0.961
+  },
+  {
+   "name": "right_shoulder_pitch_box_contact",
+   "body": "right_shoulder_pitch_link",
+   "type": "box",
+   "pos": [
+    2e-05,
+    -0.03688,
+    -0.00484
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.03103,
+    0.03688,
+    0.04478
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "right_shoulder_roll_box_contact",
+   "body": "right_shoulder_roll_link",
+   "type": "capsule",
+   "pos": [
+    -0.00333,
+    -0.00445,
+    -0.02406
+   ],
+   "quat": [
+    0.170837,
+    0.000577,
+    -0.983062,
+    0.066361
+   ],
+   "size": [
+    0.05125,
+    0.01465
+   ],
+   "vertex_cover": 0.99
+  },
+  {
+   "name": "right_shoulder_yaw_box_contact",
+   "body": "right_shoulder_yaw_link",
+   "type": "capsule",
+   "pos": [
+    0.0097,
+    0.00047,
+    -0.03959
+   ],
+   "quat": [
+    0.5099,
+    0.130253,
+    0.100948,
+    -0.844302
+   ],
+   "size": [
+    0.04999,
+    0.02745
+   ],
+   "vertex_cover": 0.958
+  },
+  {
+   "name": "right_elbow_box_contact",
+   "body": "right_elbow_link",
+   "type": "capsule",
+   "pos": [
+    0.03896,
+    -0.01202,
+    -0.00674
+   ],
+   "quat": [
+    0.640869,
+    -0.132862,
+    0.750195,
+    0.094037
+   ],
+   "size": [
+    0.03787,
+    0.0312
+   ],
+   "vertex_cover": 0.984
+  },
+  {
+   "name": "right_wrist_roll_box_contact",
+   "body": "right_wrist_roll_link",
+   "type": "sphere",
+   "pos": [
+    0.02622,
+    -0.00113,
+    -0.0012
+   ],
+   "quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.04007
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "right_wrist_pitch_box_contact",
+   "body": "right_wrist_pitch_link",
+   "type": "capsule",
+   "pos": [
+    0.02286,
+    0.00014,
+    -0.00041
+   ],
+   "quat": [
+    0.232557,
+    -0.663752,
+    0.249015,
+    -0.665839
+   ],
+   "size": [
+    0.03397,
+    0.01767
+   ],
+   "vertex_cover": 1.0
+  },
+  {
+   "name": "right_hand_box_contact",
+   "body": "right_wrist_yaw_link",
+   "type": "box",
+   "pos": [
+    0.0832,
+    0.00198,
+    0.01025
+   ],
+   "quat": [
+    0.992862,
+    0.0,
+    0.0,
+    0.119265
+   ],
+   "size": [
+    0.09595,
+    0.02128,
+    0.05271
+   ],
+   "vertex_cover": 0.958
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+<!-- With condim 4 the box has torsional friction, so it does not spin between the two palms. -->
+<mujoco model="omomo_largebox_p1">
+  <worldbody>
+    <body name="baseLink">
+      <geom name="geom" type="box" size="0.16753 0.16886 0.18004" mass="1.0" condim="4" friction="1.0 0.02 0.0001" group="0" rgba="0.76 0.60 0.42 1"/>
+    </body>
+  </worldbody>
+</mujoco>

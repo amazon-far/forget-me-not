@@ -1,0 +1,2787 @@
+env_class: holosoma.envs.wbt.wbt_manager.WholeBodyTrackingManager
+training:
+  headless: true
+  torch_deterministic: false
+  multigpu: false
+  num_envs: 8192
+  seed: 42
+  checkpoint: null
+  init_checkpoint: null
+  num_envs_schedule: null
+  num_envs_schedule_lr: constant
+  num_envs_trigger: null
+  num_envs_trigger_rule: plateau
+  num_envs_trigger_metric: Env/corridor_difficulty
+  num_envs_trigger_window: 200
+  num_envs_trigger_fraction: 0.25
+  num_envs_trigger_threshold: 0.05
+  num_envs_trigger_pace: 0.025
+  num_envs_trigger_pace_window: 500
+  num_envs_trigger_pace_level: 0.2
+  num_envs_trigger_pace_reference_seconds: null
+  lr_drop_trigger: null
+  num_envs_trigger_hour_factor: null
+  project: forget-me-not
+  name: tracking_fgn_gru
+  max_eval_steps: null
+  export_onnx: false
+algo:
+  _target_: forget_me_not.algorithms.ppo.recurrent_ppo.RecurrentPPO
+  _recursive_: false
+  config:
+    module_dict:
+      actor:
+        type: GRU
+        input_dim:
+        - actor_obs
+        output_dim:
+        - robot_action_dim
+        layer_config:
+          hidden_dims:
+          - 512
+          - 256
+          - 128
+          activation: ELU
+          dropout_prob: 0.0
+          use_layer_norm: true
+          encoder_activation: ELU
+          encoder_output_dim: null
+          encoder_hidden_dims: null
+          encoder_input_name: ''
+          input_channels: 1
+          input_height: 1
+          input_width: 1
+          hidden_channels: null
+          kernel_size: 3
+          stride: 1
+          padding: same
+          module_input_name: []
+        observation_encoders:
+          camera_depth:
+          - 64
+        observation_encoder_type: CNN
+        observation_encoder_cnn_channels:
+        - 16
+        - 32
+        - 32
+        observation_encoder_cnn_strides:
+        - 2
+        - 2
+        - 1
+        observation_encoder_checkpoint_size: null
+        obs_encoding_dim: 256
+        gru_hidden_dim: 1184
+        gru_down_projection_dim: 64
+        gru_backend: native
+        memory_input: both
+        residual_input: both
+        memory_combine_method: concat
+        share_memory_encoder: false
+        window_length: 8
+        window_hidden_dim: 64
+        window_offsets: null
+        window_read_sigma_scale: 1.0
+        window_soft_reads: false
+        window_interp_reads: false
+        window_interp_max_offset: null
+        mamba_d_model: 128
+        mamba_num_layers: 1
+        mamba_expand: 2
+        mamba_state_dim: 8
+        mamba_conv_kernel: 4
+        mamba_down_projection_dim: 16
+        mamba_head_dim: 64
+        mamba_dt_min: 0.001
+        mamba_dt_max: 0.1
+        deltanet_d_model: 128
+        deltanet_num_layers: 2
+        deltanet_nhead: 1
+        deltanet_dim_feedforward: 256
+        deltanet_down_projection_dim: 64
+        deltanet_beta_scale: 1.0
+        dmap_dt: 0.02
+        txl_num_layers: 6
+        txl_d_model: 256
+        txl_nhead: 8
+        txl_dim_feedforward: 1024
+        txl_memory_length: 128
+        txl_down_projection_dim: 64
+        txl_init_std: null
+        txl_frame_stride: 1
+        backbone_frame_stride: 1
+        txl_long_term_stride: 1
+        txl_recent_entries: 0
+        txl_long_term_pool: sample
+        txl_long_term_scales: ''
+        txl_entry_selection: ''
+        txl_replay_masks: false
+        txl_pose_code: ''
+        txl_age_head: false
+        txl_age_head_code: linear
+        txl_age_code: sine
+        txl_pose_tag: ''
+        txl_pose_step_term: ''
+        txl_attention_score_half_life_entries: null
+        txl_gru_gate: false
+        aux_terrain_decoder: true
+        aux_terrain_hidden_dim: 256
+        aux_moving_decoder: true
+        aux_moving_term: pose_and_target
+        aux_odometry_head: 2
+        aux_standing_head: true
+        aux_critic_terms: []
+        aux_touch_decoder: true
+        aux_critic_mask_term: ''
+        ref_skip_terms: null
+        backbone_input_exclude_terms: null
+        odometer:
+          hidden_dim: 256
+          encoding_dim: 256
+          increment_scale: 0.01
+          sum_coef: 10.0
+          increment_coef: 1.0
+          target: lt
+          position_scale_m: 10.0
+          goal_start_m: 5.0
+          integrate: pose
+          pose_step_max_m: 0.1
+          pose_step_max_rad: 0.4
+          start: home
+          core: gru
+          policy_input: true
+          reference_step: reference
+          yaw_from_gyro: true
+          gyro_dt_s: 0.02
+          gyro_obs_scale: 0.25
+          gyro_term: base_ang_vel_step_mean
+          gyro_waist_dofs:
+          - 12
+          - 13
+          - 14
+          gyro_bias_bound_deg_s: 0.15
+          mirror_equivariant: true
+          input_terms:
+          - actions
+          - base_ang_vel
+          - projected_gravity
+          - dof_pos
+          - dof_vel
+          step_base: leg_kin
+          camera_input: true
+          head_mask: false
+        min_noise_std: 0.01
+        max_noise_std: 2.0
+        mean_clip: 10.0
+        min_mean_noise_std: null
+      critic:
+        type: MLP
+        input_dim:
+        - critic_obs
+        output_dim:
+        - 1
+        layer_config:
+          hidden_dims:
+          - 2560
+          - 1280
+          - 640
+          activation: ELU
+          dropout_prob: 0.0
+          use_layer_norm: true
+          encoder_activation: ELU
+          encoder_output_dim: null
+          encoder_hidden_dims: null
+          encoder_input_name: ''
+          input_channels: 1
+          input_height: 1
+          input_width: 1
+          hidden_channels: null
+          kernel_size: 3
+          stride: 1
+          padding: same
+          module_input_name: []
+        observation_encoders: {}
+        observation_encoder_type: CNN
+        observation_encoder_cnn_channels:
+        - 4
+        - 8
+        observation_encoder_cnn_strides: null
+        observation_encoder_checkpoint_size: null
+        obs_encoding_dim: 128
+        gru_hidden_dim: 64
+        gru_down_projection_dim: 0
+        gru_backend: native
+        memory_input: both
+        residual_input: both
+        memory_combine_method: concat
+        share_memory_encoder: false
+        window_length: 8
+        window_hidden_dim: 64
+        window_offsets: null
+        window_read_sigma_scale: 1.0
+        window_soft_reads: false
+        window_interp_reads: false
+        window_interp_max_offset: null
+        mamba_d_model: 128
+        mamba_num_layers: 1
+        mamba_expand: 2
+        mamba_state_dim: 8
+        mamba_conv_kernel: 4
+        mamba_down_projection_dim: 16
+        mamba_head_dim: 64
+        mamba_dt_min: 0.001
+        mamba_dt_max: 0.1
+        deltanet_d_model: 128
+        deltanet_num_layers: 2
+        deltanet_nhead: 1
+        deltanet_dim_feedforward: 256
+        deltanet_down_projection_dim: 64
+        deltanet_beta_scale: 1.0
+        dmap_dt: 0.02
+        txl_num_layers: 6
+        txl_d_model: 256
+        txl_nhead: 8
+        txl_dim_feedforward: 1024
+        txl_memory_length: 128
+        txl_down_projection_dim: 64
+        txl_init_std: null
+        txl_frame_stride: 1
+        backbone_frame_stride: 1
+        txl_long_term_stride: 1
+        txl_recent_entries: 0
+        txl_long_term_pool: sample
+        txl_long_term_scales: ''
+        txl_entry_selection: ''
+        txl_replay_masks: false
+        txl_pose_code: ''
+        txl_age_head: false
+        txl_age_head_code: linear
+        txl_age_code: sine
+        txl_pose_tag: ''
+        txl_pose_step_term: ''
+        txl_attention_score_half_life_entries: null
+        txl_gru_gate: false
+        aux_terrain_decoder: false
+        aux_terrain_hidden_dim: 0
+        aux_moving_decoder: false
+        aux_moving_term: moving_stone_state
+        aux_odometry_head: 0
+        aux_standing_head: false
+        aux_critic_terms: []
+        aux_touch_decoder: false
+        aux_critic_mask_term: ''
+        ref_skip_terms: null
+        backbone_input_exclude_terms: null
+        odometer: null
+        min_noise_std: null
+        max_noise_std: null
+        mean_clip: null
+        min_mean_noise_std: null
+    backend: jax
+    jax_gradient_microbatches: 1
+    jax_gru_unroll: 4
+    jax_memory_fraction: 0.85
+    num_learning_epochs: 4
+    bf16_mixed_precision: true
+    fused_optimizer: true
+    cnn_channels_last: false
+    compile_mode: default
+    num_mini_batches: 32
+    clip_param: 0.1
+    clip_param_outer: 1.0
+    gamma: 0.99
+    lam: 0.95
+    value_loss_coef: 1.0
+    entropy_coef: 0.001
+    actor_learning_rate: 0.0004
+    actor_learning_rate_end: 1.0e-05
+    actor_optimizer:
+      _target_: torch.optim.Adam
+      weight_decay: 0.0
+    critic_learning_rate: 0.0004
+    critic_learning_rate_end: 1.0e-05
+    critic_optimizer:
+      _target_: torch.optim.Adam
+      weight_decay: 0.0
+    max_grad_norm: 3.0
+    lr_schedule_iterations: 6000
+    kl_rollback_threshold: 1.0
+    kl_rollback_max_streak: 3
+    use_symmetry: true
+    symmetry_replace: 0.5
+    noise_std_bound: clamp
+    critic_memory: copy_actor
+    critic_memory_tag: null
+    aux_terrain_coef: 15.0
+    aux_odometry_coef: 1.0
+    aux_odometry_closure_coef: 1.0
+    aux_moving_coef: 3.0
+    aux_terrain_hide_from_critic: true
+    aux_moving_clip_log: clip_onehot
+    aux_stationary_coef: 1.0
+    aux_critic_coef: 0.0
+    aux_touch_coef: 0.5
+    aux_touch_pos_weight: 25.0
+    aux_touch_window_steps: 50
+    teacher_checkpoint: null
+    teacher_coef: 0.0
+    actor_surrogate_coef: 1.0
+    deterministic_rollout: false
+    store_observations_fp16: true
+    num_steps_per_env: 512
+    save_interval: 25
+    load_optimizer: true
+    init_noise_std: 1.0
+    num_learning_iterations: 6000
+    init_at_random_ep_len: false
+    empirical_normalization: false
+    eval_callbacks: null
+simulator:
+  _target_: holosoma.simulator.mujoco.mujoco.MuJoCo
+  _recursive_: false
+  config:
+    name: mujoco
+    sim:
+      fps: 200
+      control_decimation: 4
+      substeps: 1
+      physx:
+        solver_type: 1
+        num_position_iterations: 4
+        num_velocity_iterations: 0
+        num_threads: 4
+        enable_dof_force_sensors: false
+        bounce_threshold_velocity: 0.5
+      render_mode: fake
+      render_interval: 1
+      max_episode_length_s: 150.0
+    debug_viz: true
+    viewer:
+      enable_tracking: false
+      interactive: false
+      playback_speed: 1.0
+      height_sample_pixels: 15.0
+      camera: null
+    reset_manager:
+      events: []
+    contact_sensor_history_length: 3
+    robot_mjcf_filter:
+      enable: false
+      remove_lights: true
+      remove_ground: true
+      ground_names:
+      - floor
+      - ground
+      - plane
+    mujoco_backend: warp
+    feet_only_contacts: true
+    grasp_contacts: null
+    solver_iterations: 4
+    solver_ls_iterations: 4
+    self_collision:
+      nominal_margin: 0.01
+      condim: 3
+      friction: 0.5
+      slim_hands: true
+    friction_cone: elliptic
+    impratio: 10.0
+    mujoco_warp:
+      nconmax_per_env: 96
+      njmax_per_env: null
+    bridge:
+      enabled: false
+      use_joystick: false
+      joystick_device: 0
+      joystick_type: xbox
+      domain_id: 0
+      interface: null
+      rate_limit_dt: null
+      use_ros: false
+      publish_odom: false
+    virtual_gantry:
+      enabled: false
+      attachment_body_names:
+      - Trunk
+      - torso_link
+      - torso
+      - base_link
+      - pelvis
+      - base
+      stiffness: 200.0
+      damping: 100.0
+      height: 3.0
+      point: null
+      length: 0.0
+      apply_force: 0.0
+      apply_force_sign: -1
+terrain:
+  terrain_term:
+    func: forget_me_not.managers.terrain.terms.tracker:TerrainTrackerRoom
+    static_friction: 1.0
+    dynamic_friction: 1.0
+    restitution: 0.0
+    mesh_type: boxes
+    hide_visual: false
+    horizontal_scale: 1.0
+    vertical_scale: 0.005
+    border_size: 40
+    terrain_move_down_ratio: 0.0
+    terrain_move_up_ratio: 0.0
+    terrain_length: 8.0
+    terrain_width: 8.0
+    num_rows: 1
+    num_cols: 1
+    spawn:
+      randomize_tiles: false
+      xy_offset_range: 0.0
+      query_terrain_height: false
+      use_grid_sampling: false
+      grid_size: 3
+      grid_spacing: 0.2
+    terrain_config:
+      tracker_room_contact_free: 1.0
+    max_slope: 0.3
+    platform_size: 2.0
+    fixed_difficulty: null
+    corridor_target_difficulty: 1.0
+    difficulty_sampling_min: 0.0
+    corridor_stone_height_scale: 0.1
+    corridor_stone_columns: 12
+    corridor_stone_columns_min: null
+    corridor_stone_rows: 3
+    corridor_stone_width: null
+    corridor_path_amplitude: 0.0
+    corridor_path_mode: sine
+    corridor_path_walk_limit: 0.9
+    corridor_path_step_min: 0.0
+    corridor_path_reversion: 1.0
+    corridor_path_span: null
+    corridor_flat_floor: false
+    corridor_platform_follows_path: false
+    corridor_platform_jitter_scale: 0.0
+    corridor_path_bridge: false
+    corridor_stone_difficulty: null
+    corridor_path_wavelength_range:
+    - 4.0
+    - 9.0
+    corridor_stone_pitch: 0.46
+    corridor_stone_size: 0.46
+    corridor_stone_shrink_scale: 0.26
+    corridor_stone_jitter_scale: 0.118
+    corridor_moving_stones: false
+    corridor_moving_amplitude: 0.25
+    corridor_moving_amplitude_top: null
+    corridor_moving_count_range:
+    - 1
+    - 5
+    corridor_moving_count: null
+    corridor_moving_speed_range:
+    - 0.05
+    - 0.1
+    corridor_moving_speed_range_top:
+    - 0.15
+    - 0.3
+    corridor_moving_redraw_at_turn: false
+    stairs_treads: 8
+    stairs_treads_min: 0
+    stairs_tread_depth_range:
+    - 0.25
+    - 0.55
+    stairs_tread_depth_range_top: null
+    stairs_riser_height_range:
+    - 0.06
+    - 0.18
+    stairs_width: 1.0
+    stairs_landing_length: 1.8
+    stairs_landing_width: 2.0
+    stairs_turn_landing_size: 1.2
+    stairs_turn_lower_treads:
+    - 4
+    - 10
+    tracker_obstacle_slots: 128
+    tracker_floor_half_extent: 20.0
+    arena_room_length_range:
+    - 4.0
+    - 6.0
+    arena_room_width_range:
+    - 4.0
+    - 6.0
+    arena_room_offset: 1.0
+    arena_corner_cut_range:
+    - 0.3
+    - 1.2
+    arena_door_corner_cut_range:
+    - 0.2
+    - 0.6
+    arena_side_tilt_deg: 10.0
+    arena_wall_height: 1.3
+    arena_wall_thickness: 0.15
+    arena_doorway_width: 2.0
+    arena_wall_contacts: true
+    arena_door_on_stones: false
+    arena_walls_contact_free: false
+    arena_two_floors: false
+    arena_two_floor_probability: 0.5
+    arena_floor_risers_range:
+    - 2
+    - 4
+    arena_riser_height_range:
+    - 0.13
+    - 0.17
+    arena_tread_depth_range:
+    - 0.28
+    - 0.34
+    arena_stair_width_range:
+    - 1.0
+    - 1.6
+    arena_floor_split_margin: 2.4
+    arena_upper_floor_depth: 2.0
+    arena_riser_scale_with_level: false
+    arena_floor_min_height: 0.01
+    arena_pillar_slots: 0
+    arena_pillars_per_room: 3
+    arena_pillar_count_range:
+    - 0
+    - 6
+    arena_pillar_count: null
+    arena_pillar_radius_range:
+    - 0.15
+    - 0.3
+    arena_pillar_height_range:
+    - 0.13
+    - 2.6
+    arena_pillar_speed_range:
+    - 0.1
+    - 0.5
+    box_pedestal_height: 0.77
+    box_pedestal_size:
+    - 0.16
+    - 0.2
+    box_lift_offset: 1.4
+    box_pedestal_setback: 0.04
+    box_place_x: 1.0
+    box_carry_offset:
+    - 0.235
+    - 0.0
+    - 0.11
+    box_turn: bottom
+    box_turn_top_offset: 0.6
+    box_lift_start_probability: 0.3
+    step_width_range:
+    - 0.3
+    - 0.4
+    amplitude_range:
+    - 0.01
+    - 0.05
+    slope_treshold: 0.75
+    obj_file_path: ''
+    scale_factor: 1.0
+    name: floor
+scene:
+  replicate_physics: true
+  asset_root: null
+  scene_files: {}
+  rigid_objects: {}
+  env_spacing: 20.0
+sensor:
+  head_depth:
+    mount:
+      target_kind: robot_link
+      target: torso_link
+      position:
+      - 0.0576235
+      - 0.01753
+      - 0.42987
+      orientation:
+      - 0.65925248
+      - 0.25570719
+      - -0.25570719
+      - -0.65925248
+    width: 72
+    height: 42
+    vertical_fov: 58.0
+    near: 0.05
+    far: 10.0
+    data_types:
+    - depth
+    update_decimation: 10Hz
+    isaacsim: null
+    isaacgym: null
+    mujoco:
+      use_shadows: null
+      use_textures: null
+      use_precomputed_rays: null
+      renderer: analytic
+      analytic_geoms: visual
+plugin: {}
+observation:
+  groups:
+    actor_obs:
+      terms:
+        motion_command:
+          func: holosoma.managers.observation.terms.wbt:motion_command
+          params:
+            joint_vel_scale: 0.25
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        base_ang_vel:
+          func: holosoma.managers.observation.terms.wbt:base_ang_vel
+          params: {}
+          scale: 0.25
+          noise: 0.0
+          noise_std:
+          - 0.014
+          - 0.014
+          - 0.014
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        projected_gravity:
+          func: holosoma.managers.observation.terms.wbt:projected_gravity
+          params: {}
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range:
+          - -4.5
+          - 4.5
+          bias_range: null
+          mean_steps: 0
+        dof_pos:
+          func: holosoma.managers.observation.terms.wbt:dof_pos
+          params: {}
+          scale: 1.0
+          noise: 0.01
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        dof_vel:
+          func: holosoma.managers.observation.terms.wbt:dof_vel
+          params: {}
+          scale: 0.25
+          noise: 0.1
+          noise_std:
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.355
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.355
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.12
+          noise_std_range: null
+          clip: null
+          noise_motion: joint_velocity_noise_quiet_mix
+          noise_motion_scale_range:
+          - 0.0
+          - 1.0
+          bias_pitch_deg_range: null
+          bias_range:
+          - -0.03
+          - 0.03
+          mean_steps: 2
+        actions:
+          func: holosoma.managers.observation.terms.wbt:actions
+          params:
+            as_target: true
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        motion_future:
+          func: forget_me_not.managers.observation.terms.tracker:motion_future
+          params:
+            offsets_s:
+            - 0.04
+            - 0.08
+            - 0.12
+            - 0.16
+            - 0.2
+            - 0.3
+            - 0.4
+            - 0.6
+            - 0.8
+            - 1.2
+            - 1.6
+            per_second: true
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        camera_depth:
+          func: holosoma.managers.observation.terms.camera_depth_grid:CameraDepthGrid
+          params:
+            sensor: head_depth
+            d_min: 0.2
+            d_max: 4.0
+            below_min: clamp
+            noise: null
+            depth_noise:
+              pitch_deg:
+              - -5.04009
+              - 5.04009
+              yaw_deg:
+              - -3.0
+              - 3.0
+              roll_deg:
+              - -3.0
+              - 3.0
+              offset_m:
+              - -0.05
+              - 0.05
+              focal_scale:
+              - 0.97
+              - 1.03
+              principal_px:
+              - -0.5
+              - 0.5
+              baseline_m: 0.05
+              k:
+              - 0.002
+              - 0.006
+              correlated:
+              - 0.7
+              - 0.95
+              correlation_px: 6
+              bias_px:
+              - -0.01
+              - 0.01
+              stream_width: 424
+              subpixel: 0.03125
+              min_z: 0.1
+              hole_prob:
+              - 0.0
+              - 0.0036
+              blob_prob:
+              - 0.0
+              - 0.7
+              blob_count: 2
+              blob_size_px:
+              - 1.0
+              - 6.0
+              shadow_scale:
+              - 0.0
+              - 1.5
+              shadow_search_px: 6
+              fly_prob:
+              - 0.0
+              - 0.1
+              fly_jump_m: 0.1
+              latency_frames:
+              - 0
+              - 0
+              drop_prob:
+              - 0.0
+              - 0.1
+              hole_free_prob: 0.15
+              occluder_prob: 0.25
+              occluder_count:
+              - 1
+              - 3
+              occluder_top_share: 0.6
+              occluder_width_px:
+              - 1.5
+              - 6.0
+              occluder_halo_px:
+              - 1.0
+              - 8.0
+              occluder_halo_other: 0.6
+              occluder_left_share: 0.75
+              occluder_depth_m:
+              - 0.05
+              - 0.19
+              occluder_bend_px: 8.0
+              occluder_period_s:
+              - 0.5
+              - 2.0
+              occluder_sway_px: 6.0
+              occluder_swing_deg: 15.0
+              occluder_fade_prob: 0.5
+              occluder_core_hole:
+              - 0.1
+              - 0.6
+              occluder_ragged_px: 1.8
+              occluder_blob_prob: 0.3
+              occluder_blob_px:
+              - 2.0
+              - 5.0
+              edge_blur_px_per_m:
+              - 0.28
+              - 1.22
+              robot_hole_m:
+              - 0.1
+              - 0.3
+              left_band_px:
+              - -1.0
+              - 1.0
+              range_bias_frac:
+              - -0.0175
+              - 0.0175
+              range_bias_wave:
+              - 0.006
+              - 0.024
+              left_band: true
+              latency_steps:
+              - 0
+              - 5
+              robot_drop_prob:
+              - 0.1
+              - 0.45
+              min_z_range:
+              - 0.1
+              - 0.2
+              edge_snap_ratio:
+              - 0.1
+              - 0.35
+              fatten_prob:
+              - 0.05
+              - 0.45
+              stall_rate:
+              - 0.0
+              - 0.02
+            valid_channel: true
+            noise_from_iteration: 0
+            depth_holes: robot
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        motion_ref_ori_h:
+          func: forget_me_not.managers.observation.terms.tracker:motion_ref_ori_h
+          params: {}
+          scale: 1.0
+          noise: 0.05
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        motion_ref_vel_h:
+          func: forget_me_not.managers.observation.terms.tracker:motion_ref_vel_h
+          params: {}
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        motion_ref_step:
+          func: forget_me_not.managers.observation.terms.tracker:motion_ref_step
+          params:
+            zero_at_start: true
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        motion_future_joints:
+          func: forget_me_not.managers.observation.terms.tracker:motion_future_joints
+          params:
+            offsets_s:
+            - 0.1
+            - 0.2
+            - 0.4
+            - 0.6
+            - 1.0
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        base_ang_vel_step_mean:
+          func: forget_me_not.managers.observation.terms.tracker:base_ang_vel_step_mean
+          params: {}
+          scale: 0.25
+          noise: 0.0
+          noise_std:
+          - 0.014
+          - 0.014
+          - 0.014
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        leg_kinematics_step:
+          func: forget_me_not.managers.observation.terms.tracker:leg_kinematics_step
+          params: {}
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+      concatenate: true
+      enable_noise: true
+      history_length: 1
+    critic_obs:
+      terms:
+        motion_command:
+          func: holosoma.managers.observation.terms.wbt:motion_command
+          params:
+            joint_vel_scale: 0.25
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        motion_ref_pos_b:
+          func: holosoma.managers.observation.terms.wbt:motion_ref_pos_b
+          params: {}
+          scale: 1.0
+          noise: 0.25
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        motion_ref_ori_b:
+          func: holosoma.managers.observation.terms.wbt:motion_ref_ori_b
+          params: {}
+          scale: 1.0
+          noise: 0.05
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        robot_body_pos_b:
+          func: holosoma.managers.observation.terms.wbt:robot_body_pos_b
+          params: {}
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        robot_body_ori_b:
+          func: holosoma.managers.observation.terms.wbt:robot_body_ori_b
+          params: {}
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        base_lin_vel:
+          func: holosoma.managers.observation.terms.wbt:base_lin_vel
+          params: {}
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        base_ang_vel:
+          func: holosoma.managers.observation.terms.wbt:base_ang_vel
+          params: {}
+          scale: 0.25
+          noise: 0.2
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        dof_pos:
+          func: holosoma.managers.observation.terms.wbt:dof_pos
+          params: {}
+          scale: 1.0
+          noise: 0.01
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        dof_vel:
+          func: holosoma.managers.observation.terms.wbt:dof_vel
+          params: {}
+          scale: 0.25
+          noise: 0.5
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        actions:
+          func: holosoma.managers.observation.terms.wbt:actions
+          params:
+            as_target: true
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        motion_future:
+          func: forget_me_not.managers.observation.terms.tracker:motion_future
+          params:
+            offsets_s:
+            - 0.04
+            - 0.08
+            - 0.12
+            - 0.16
+            - 0.2
+            - 0.3
+            - 0.4
+            - 0.6
+            - 0.8
+            - 1.2
+            - 1.6
+            per_second: true
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        pose_from_start:
+          func: forget_me_not.managers.observation.terms.odometry:pose_from_start
+          params: {}
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        clip_onehot:
+          func: forget_me_not.managers.observation.terms.motion_prior_task:clip_onehot
+          params:
+            names:
+            - chain
+            table:
+            - - 1.0
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        obstacles_b:
+          func: forget_me_not.managers.observation.terms.tracker:obstacles_b
+          params:
+            nearest: 16
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        pose_and_target:
+          func: forget_me_not.managers.observation.terms.odometry:pose_and_target
+          params: {}
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        motion_future_joints:
+          func: forget_me_not.managers.observation.terms.tracker:motion_future_joints
+          params:
+            offsets_s:
+            - 0.1
+            - 0.2
+            - 0.4
+            - 0.6
+            - 1.0
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        obstacle_body_margin:
+          func: forget_me_not.managers.observation.terms.tracker:obstacle_body_margin
+          params:
+            bodies:
+            - pelvis
+            - left_hip_roll_link
+            - left_knee_link
+            - left_ankle_roll_link
+            - right_hip_roll_link
+            - right_knee_link
+            - right_ankle_roll_link
+            - torso_link
+            - left_shoulder_yaw_link
+            - left_elbow_link
+            - left_wrist_yaw_link
+            - right_shoulder_yaw_link
+            - right_elbow_link
+            - right_wrist_yaw_link
+            clip_m: 0.5
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+        terrain_height_samples:
+          func: forget_me_not.managers.observation.terms.terrain_height_samples:TerrainHeightSamples
+          params:
+            x_min: -1.5
+            x_max: 1.5
+            half_width: 1.5
+            spacing: 0.1
+            fov_degrees: 360.0
+            frame: torso
+            level: floor
+            cap_m: 1.0
+          scale: 1.0
+          noise: 0.0
+          noise_std: null
+          noise_std_range: null
+          clip: null
+          noise_motion: null
+          noise_motion_scale_range: null
+          bias_pitch_deg_range: null
+          bias_range: null
+          mean_steps: 0
+      concatenate: true
+      enable_noise: false
+      history_length: 1
+  clip_observations: 10.0
+action:
+  terms:
+    joint_control:
+      func: forget_me_not.managers.action.terms.joint_control:JointPositionActionTerm
+      params:
+        ankle_linkage:
+          motor_torque: 25.0
+          inertia: stance
+          guard: false
+      scale: 1.0
+      clip: null
+reward:
+  terms:
+    motion_global_ref_orientation_error_exp:
+      func: forget_me_not.managers.reward.terms.wbt:motion_global_ref_orientation_error_exp
+      params:
+        sigma: 0.4
+      weight: 3.5556
+      gate_by: null
+      tags: []
+    motion_relative_upper_body_position_error_exp:
+      func: forget_me_not.managers.reward.terms.wbt:motion_relative_body_subset_position_error_exp
+      params:
+        sigma: 0.15
+        body_names:
+        - pelvis
+        - torso_link
+        - left_shoulder_roll_link
+        - left_elbow_link
+        - left_wrist_yaw_link
+        - right_shoulder_roll_link
+        - right_elbow_link
+        - right_wrist_yaw_link
+      weight: 4.0
+      gate_by: null
+      tags: []
+    motion_relative_leg_position_error_exp:
+      func: forget_me_not.managers.reward.terms.wbt:motion_relative_body_subset_position_error_exp
+      params:
+        sigma: 0.15
+        body_names:
+        - left_hip_roll_link
+        - left_knee_link
+        - left_ankle_roll_link
+        - right_hip_roll_link
+        - right_knee_link
+        - right_ankle_roll_link
+      weight: 4.0
+      gate_by: null
+      tags: []
+    motion_relative_body_orientation_error_exp:
+      func: forget_me_not.managers.reward.terms.wbt:motion_relative_body_orientation_error_exp
+      params:
+        sigma: 0.4
+      weight: 1.0
+      gate_by: null
+      tags: []
+    motion_joint_pos_error_exp:
+      func: forget_me_not.managers.reward.terms.wbt:motion_joint_pos_error_exp
+      params:
+        sigma: 0.3
+      weight: 4.0
+      gate_by: null
+      tags: []
+    motion_global_body_lin_vel:
+      func: forget_me_not.managers.reward.terms.wbt:motion_global_body_lin_vel
+      params:
+        sigma: 1.0
+      weight: 1.0
+      gate_by: null
+      tags: []
+    motion_global_body_ang_vel:
+      func: forget_me_not.managers.reward.terms.wbt:motion_global_body_ang_vel
+      params:
+        sigma: 3.14
+      weight: 1.0
+      gate_by: null
+      tags: []
+    action_rate_l2:
+      func: forget_me_not.managers.reward.terms.wbt:penalty_action_rate
+      params: {}
+      weight: -0.1
+      gate_by: null
+      tags: []
+    limits_dof_pos:
+      func: forget_me_not.managers.reward.terms.wbt:limits_dof_pos
+      params:
+        soft_dof_pos_limit: 0.9
+      weight: -10.0
+      gate_by: null
+      tags: []
+    motion_global_ref_position_error_exp_wide:
+      func: forget_me_not.managers.reward.terms.wbt:motion_global_ref_position_error_exp
+      params:
+        sigma: 0.8
+      weight: 0.5
+      gate_by: null
+      tags: []
+    penalty_self_collision:
+      func: holosoma.managers.reward.terms.locomotion:penalty_self_collision
+      params:
+        nominal_margin: 0.01
+        slim_hands: true
+      weight: -1.0
+      gate_by: null
+      tags: []
+    motion_global_ref_position_error_exp:
+      func: forget_me_not.managers.reward.terms.wbt:motion_global_ref_position_error_exp
+      params:
+        sigma: 0.3
+      weight: 0.5
+      gate_by: null
+      tags: []
+    motion_global_ref_proximity_linear:
+      func: forget_me_not.managers.reward.terms.wbt:motion_global_ref_proximity_linear
+      params:
+        cap_m: 3.0
+      weight: 12.0
+      gate_by: null
+      tags: []
+    motion_global_ref_closing_rate:
+      func: forget_me_not.managers.reward.terms.wbt:motion_global_ref_closing_rate
+      params:
+        max_rate_mps: 2.0
+        eps_m: 0.1
+      weight: 4.0
+      gate_by: null
+      tags: []
+    motion_obstacle_touch:
+      func: forget_me_not.managers.reward.terms.wbt:motion_obstacle_touch
+      params: {}
+      weight: -1000.0
+      gate_by: null
+      tags: []
+    penalty_torque_near_limit:
+      func: forget_me_not.managers.reward.terms.sim_to_real:penalty_torque_near_limit
+      params:
+        soft: 0.9
+        source: demand
+      weight: -1.0
+      gate_by: null
+      tags: []
+    motion_obstacle_near_miss:
+      func: forget_me_not.managers.reward.terms.wbt:motion_obstacle_near_miss
+      params:
+        margin_m: 0.1
+        power: 1.0
+      weight: -30.0
+      gate_by: null
+      tags: []
+    motion_obstacle_limb_near:
+      func: forget_me_not.managers.reward.terms.wbt:motion_obstacle_limb_near
+      params:
+        range_m: 0.3
+        power: 2.0
+      weight: -9.17
+      gate_by: null
+      tags: []
+    motion_relative_feet_position_error_linear:
+      func: forget_me_not.managers.reward.terms.wbt:motion_relative_feet_position_error_linear
+      params:
+        cap_m: 0.5
+        body_names:
+        - left_ankle_roll_link
+        - right_ankle_roll_link
+      weight: -40.0
+      gate_by: null
+      tags: []
+    motion_contact_schedule_mismatch:
+      func: forget_me_not.managers.reward.terms.wbt:motion_contact_schedule_mismatch
+      params: {}
+      weight: -4.0
+      gate_by: null
+      tags: []
+    motion_extra_contact_switch:
+      func: forget_me_not.managers.reward.terms.wbt:motion_extra_contact_switch
+      params: {}
+      weight: -10.0
+      gate_by: null
+      tags: []
+  only_positive_rewards: false
+  clip_rewards: null
+termination:
+  terms:
+    timeout:
+      func: forget_me_not.managers.termination.terms.common:timeout_exceeded
+      params: {}
+      is_timeout: true
+    bad_tracking:
+      func: holosoma.managers.termination.terms.wbt:BadTrackingZOnly
+      params:
+        bad_ref_pos_threshold: 0.75
+        bad_ref_ori_threshold: 1.2
+        bad_motion_body_pos_threshold: 0.25
+        body_names_to_track:
+        - pelvis
+        - left_hip_roll_link
+        - left_knee_link
+        - left_ankle_roll_link
+        - right_hip_roll_link
+        - right_knee_link
+        - right_ankle_roll_link
+        - torso_link
+        - left_shoulder_roll_link
+        - left_elbow_link
+        - left_wrist_yaw_link
+        - right_shoulder_roll_link
+        - right_elbow_link
+        - right_wrist_yaw_link
+        bad_motion_body_pos_body_names:
+        - left_ankle_roll_link
+        - right_ankle_roll_link
+        - left_wrist_yaw_link
+        - right_wrist_yaw_link
+        bad_object_pos_threshold: 0.375
+        bad_object_ori_threshold: 1.2
+        bad_motion_body_pos_ends: true
+        bad_motion_body_pos_ends_training_only: true
+      is_timeout: false
+    obstacle:
+      func: forget_me_not.managers.termination.terms.tracker:ObstacleContact
+      params: {}
+      is_timeout: false
+    heading:
+      func: forget_me_not.managers.termination.terms.tracker:torso_yaw_departure
+      params:
+        max_angle: 0.785
+        training_only: true
+      is_timeout: false
+randomization:
+  setup_terms:
+    actuator_randomizer_state:
+      func: forget_me_not.managers.randomization.terms.locomotion:ActuatorRandomizerState
+      params:
+        enable_pd_gain: true
+        enable_rfi_lim: false
+        kd_range:
+        - 0.7
+        - 1.3
+        kp_range:
+        - 0.7
+        - 1.3
+        rfi_lim_range:
+        - 0.5
+        - 1.5
+        kd_joint_ranges:
+          ankle_pitch:
+          - 1.4
+          - 2.6
+          ankle_roll:
+          - 0.385
+          - 0.715
+          waist_roll:
+          - 0.15
+          - 0.7
+          waist_pitch:
+          - 1.05
+          - 1.95
+    mass_randomizer:
+      func: forget_me_not.managers.randomization.terms.locomotion:randomize_mass_startup
+      params:
+        added_mass_range:
+        - -1.0
+        - 3.0
+        enable_base_mass: true
+        enable_link_mass: true
+        link_mass_range:
+        - 0.9
+        - 1.2
+    push_randomizer_state:
+      func: forget_me_not.managers.randomization.terms.push:PushRandomizer
+      params:
+        enabled: true
+        max_push_vel:
+        - 1.0
+        - 1.0
+        probability: 0.0002
+    randomize_base_com_startup:
+      func: forget_me_not.managers.randomization.terms.locomotion:randomize_base_com_startup
+      params:
+        base_com_range:
+          x:
+          - -0.05
+          - 0.05
+          y:
+          - -0.05
+          - 0.05
+          z:
+          - -0.05
+          - 0.05
+        enabled: true
+    setup_action_delay_buffers:
+      func: forget_me_not.managers.randomization.terms.locomotion:setup_action_delay_buffers
+      params:
+        enabled: true
+        substep_delay_max: 8
+        substep_delay_level: false
+    setup_dof_pos_bias:
+      func: forget_me_not.managers.randomization.terms.locomotion:setup_dof_pos_bias
+      params:
+        dof_pos_bias_range:
+        - -0.01
+        - 0.01
+        enabled: false
+    setup_torque_rfi:
+      func: forget_me_not.managers.randomization.terms.locomotion:setup_torque_rfi
+      params:
+        enabled: false
+        rfi_lim: 0.1
+  reset_terms:
+    randomize_friction:
+      func: forget_me_not.managers.randomization.terms.locomotion:randomize_friction_startup
+      params:
+        enabled: true
+        friction_range:
+        - 0.3
+        - 1.45
+        num_buckets: null
+    actuator_randomizer_state:
+      func: forget_me_not.managers.randomization.terms.locomotion:ActuatorRandomizerState
+      params: {}
+    configure_torque_rfi:
+      func: forget_me_not.managers.randomization.terms.locomotion:configure_torque_rfi
+      params: {}
+    push_randomizer_state:
+      func: forget_me_not.managers.randomization.terms.push:PushRandomizer
+      params: {}
+    randomize_action_delay:
+      func: forget_me_not.managers.randomization.terms.locomotion:randomize_action_delay
+      params: {}
+    randomize_joint_friction:
+      func: forget_me_not.managers.randomization.terms.locomotion:randomize_joint_friction
+      params:
+        enabled: true
+        joint_names:
+        - left_hip_yaw_joint
+        - right_hip_yaw_joint
+        - left_hip_pitch_joint
+        - right_hip_pitch_joint
+        - left_knee_joint
+        - right_knee_joint
+        - left_ankle_pitch_joint
+        - right_ankle_pitch_joint
+        frictionloss_range:
+        - 0.0
+        - 8.0
+        joint_ranges:
+          left_ankle_pitch_joint:
+          - 0.0
+          - 4.0
+          right_ankle_pitch_joint:
+          - 0.0
+          - 4.0
+    randomize_factors:
+      func: forget_me_not.managers.randomization.terms.locomotion:randomize_factors
+      params:
+        enabled: true
+        torque_limit_range:
+        - 0.9
+        - 1.1
+        armature_range:
+        - 0.9
+        - 1.1
+        frictionloss_joint_names:
+        - left_hip_roll_joint
+        - right_hip_roll_joint
+        - left_ankle_roll_joint
+        - right_ankle_roll_joint
+        - waist_yaw_joint
+        - waist_roll_joint
+        - waist_pitch_joint
+        - left_shoulder_pitch_joint
+        - left_shoulder_roll_joint
+        - left_shoulder_yaw_joint
+        - left_elbow_joint
+        - left_wrist_roll_joint
+        - left_wrist_pitch_joint
+        - left_wrist_yaw_joint
+        - right_shoulder_pitch_joint
+        - right_shoulder_roll_joint
+        - right_shoulder_yaw_joint
+        - right_elbow_joint
+        - right_wrist_roll_joint
+        - right_wrist_pitch_joint
+        - right_wrist_yaw_joint
+        frictionloss_range:
+        - 0.9
+        - 1.1
+        mass_body_names:
+        - left_ankle_pitch_link
+        - left_ankle_roll_link
+        - right_ankle_pitch_link
+        - right_ankle_roll_link
+        - left_shoulder_pitch_link
+        - left_shoulder_roll_link
+        - left_shoulder_yaw_link
+        - left_elbow_link
+        - left_wrist_roll_link
+        - left_wrist_pitch_link
+        - left_wrist_yaw_link
+        - right_shoulder_pitch_link
+        - right_shoulder_roll_link
+        - right_shoulder_yaw_link
+        - right_elbow_link
+        - right_wrist_roll_link
+        - right_wrist_pitch_link
+        - right_wrist_yaw_link
+        mass_range:
+        - 0.9
+        - 1.1
+        contact_timeconst_range:
+        - 0.9
+        - 1.1
+        contact_dampratio_range:
+        - 0.9
+        - 1.1
+  step_terms:
+    push_randomizer_state:
+      func: forget_me_not.managers.randomization.terms.push:PushRandomizer
+      params: {}
+  ignore_unsupported: false
+command:
+  params: {}
+  setup_terms:
+    motion_command:
+      func: holosoma.managers.command.terms.wbt:MotionCommand
+      params:
+        motion_config:
+          motion_file: holosoma/data/motions/g1_29dof/whole_body_tracking/sub3_largebox_003_mj.npz
+          body_name_ref:
+          - torso_link
+          body_names_to_track:
+          - pelvis
+          - left_hip_roll_link
+          - left_knee_link
+          - left_ankle_roll_link
+          - right_hip_roll_link
+          - right_knee_link
+          - right_ankle_roll_link
+          - torso_link
+          - left_shoulder_roll_link
+          - left_elbow_link
+          - left_wrist_yaw_link
+          - right_shoulder_roll_link
+          - right_elbow_link
+          - right_wrist_yaw_link
+          motion_dir: ''
+          use_adaptive_timesteps_sampler: false
+          start_at_timestep_zero_prob: 0.0
+          freeze_at_timestep_zero_prob: 0.0
+          enable_default_pose_prepend: false
+          default_pose_prepend_duration_s: 2.0
+          enable_default_pose_append: false
+          default_pose_append_duration_s: 2.0
+          noise_to_initial_pose:
+            overall_noise_scale: 1.0
+            dof_pos: 0.1
+            root_pos:
+            - 0.0
+            - 0.0
+            - 0.01
+            root_rot:
+            - 0.1
+            - 0.1
+            - 0.0
+            root_lin_vel:
+            - 0.5
+            - 0.5
+            - 0.2
+            root_ang_vel:
+            - 0.52
+            - 0.52
+            - 0.78
+            object_pos:
+            - 0.05
+            - 0.05
+            - 0.0
+        tracker:
+          recompute_velocities: true
+          start_fraction: 0.0
+          place_mode: arc
+          clip_metrics:
+            clips:
+            - id: 0
+              name: chain
+              kind: seq
+            drift_logs: true
+            drift_at_s:
+            - 5.0
+            - 10.0
+            - 20.0
+            - 30.0
+            - 60.0
+            - 90.0
+            - 120.0
+            - 149.0
+          obstacles:
+            slots: 128
+          clip_split: null
+          clips:
+          - bones:
+              name_format: bc{category_index:02d}_{id}
+              clip:
+                mode: forward
+                no_box: true
+              expect_clips: 95538
+              exclude_moves:
+              - amateur_looking_in_the_mirror_R
+              - anse_kabanse_R
+              - avoid_obstacle_left_run_ff_180_R
+              - axe_cutting_tree_horizontal_R
+              - baby_full_diaper_jog_ff_360_loop_R
+              - big_heavy_one_hand_right_side_high_to_right_side_low_R
+              - big_heavy_one_hand_walk_ff_loop_360_R
+              - big_heavy_one_hand_walk_ff_start_360_R
+              - big_heavy_one_hand_walk_ff_stop_270_R
+              - big_heavy_two_hands_front_medium_to_right_side_medium_R
+              - big_heavy_two_hands_idle_turn_360_R
+              - big_heavy_two_hands_walk_turn_360_R
+              - big_light_one_hand_walk_ff_start_180_R
+              - big_light_two_hands_front_medium_to_behind_medium_R
+              - big_light_two_hands_right_side_high_to_right_side_medium_R
+              - big_light_two_hands_right_side_medium_to_front_medium_R
+              - bow_R
+              - bump_into_sb_bar_swear_walk_ff_360_R
+              - bump_into_small_obstacle_kick_walk_look_right_270_R
+              - cellphone_typing_sequence_two_hands_R
+              - crouch_ff_start_225_R
+              - crouch_turn_360_R
+              - crutch_walk_ff_stop_180_R_fast
+              - crutches_turn_walk_360_R_fast
+              - crutches_walk_arc_cw_stop_R
+              - dammit_R
+              - dance_basic_slide_270_R
+              - dance_basic_turn_v1_360_R
+              - dance_basic_turn_v1_360_R_loop
+              - dance_floss
+              - dance_hiphop_bounce_270_R_fast
+              - dance_hiphop_funky_guitar_R
+              - dance_hiphop_guess_R
+              - dance_hiphop_kriss_cross_R_fast
+              - dance_hiphop_point_head_R_fast
+              - dance_hiphop_point_right_left_side_side_strong_men_R_loop
+              - dance_hiphop_prep_R
+              - dance_hiphop_running_man_4_directions_R
+              - dance_hiphop_running_man_diagonal_R_fast
+              - dance_hiphop_snake_walk_R_fast
+              - dance_latino_mambo_chase_180_turn_R_fast
+              - dance_latino_put_down_put_up_rear_R_fast
+              - dance_peace_out
+              - dance_retro_disco_finger_hips_R_fast
+              - dance_say_so
+              - dance_vogue_boggle_180_R_fast
+              - dance_vogue_cat_walk_variation_180_R_fast
+              - dance_vogue_dancehall_open_close_270_R
+              - dance_vogue_picking_you_180_R
+              - dance_vogue_the_duck_walk_180_R_fast
+              - dance_western_country_one_step_270_R
+              - eating_hotdog_both_hands_standing_R
+              - eating_icecream_standing_R
+              - false_fish_bite_R
+              - finger_snap_R
+              - h_b_w_stand_270_loop
+              - high_horizontal_handle_horizontal_lever_left
+              - high_lever_switch_down
+              - high_small_crank_cw
+              - high_small_crank_under_ccw
+              - high_small_valve_under_ccw
+              - highfive_R_turn_jog_360_R_point_dir_horizontal_right_hand_head_360_R
+              - horse_riding_R
+              - idle_left_L
+              - idle_turn_000_R_long
+              - inside_door_handle_left_side_open_R
+              - inside_door_handle_left_side_open_full_R
+              - inside_door_handle_left_side_open_walk_close_behind_R
+              - inside_door_handle_right_side_close_full_R
+              - inside_door_handle_right_side_open_walk_switch_hand_close_behind_R
+              - inside_door_knob_left_side_open_walk_R
+              - inside_door_knob_left_side_open_walk_turn_switch_hand_close_R
+              - inside_door_knob_left_side_walk_close_behind_R
+              - jog_arc_cw_start_R
+              - jog_arc_cw_start_R_slow
+              - jog_arc_cw_stop_R_slow
+              - jog_butt_kick_R_loop
+              - jog_ff_loop_180_R_very_fast
+              - jog_ff_stop_180_R_fast
+              - jog_ff_stop_180_R_slow
+              - jog_ff_stop_225_R
+              - jump_around
+              - jump_twice_R
+              - lamenting
+              - lift_crate_start
+              - looking_for_something_around_up_R
+              - low_big_valve_over_cw
+              - low_button_under_push
+              - medium_big_heavy_one_hand_behind_high_to_behind_low_R
+              - medium_big_heavy_one_hand_behind_medium_to_behind_medium_R
+              - medium_big_heavy_one_hand_behind_medium_to_right_side_medium_R
+              - medium_big_heavy_one_hand_front_high_to_right_side_high_R
+              - medium_big_heavy_one_hand_pick_up_right_side_medium_R
+              - medium_big_heavy_two_hands_front_medium_to_front_medium_R
+              - medium_big_heavy_two_hands_idle_turn_270_R
+              - medium_big_heavy_two_hands_right_side_low_to_front_low_R
+              - medium_big_heavy_two_hands_right_side_medium_to_right_side_high_R
+              - medium_big_heavy_two_hands_walk_ff_loop_180_R
+              - medium_big_heavy_two_hands_walk_ff_loop_360_R
+              - medium_big_light_one_hand_behind_high_to_behind_low_R
+              - medium_big_light_one_hand_behind_low_to_front_low_R
+              - medium_big_light_one_hand_front_high_to_behind_high_R
+              - medium_big_light_one_hand_put_down_front_low_R
+              - medium_big_light_one_hand_walk_ff_loop_360_R
+              - medium_big_light_two_hands_behind_medium_to_behind_low_R
+              - medium_big_light_two_hands_front_high_to_front_high_R
+              - medium_big_light_two_hands_pick_up_right_side_low_R
+              - medium_big_light_two_hands_right_side_medium_to_behind_medium_R
+              - medium_big_light_two_hands_walk_ff_start_270_R
+              - medium_heavy_one_hand_behind_medium_to_behind_low_R
+              - medium_heavy_one_hand_put_down_front_medium_R
+              - medium_heavy_one_hand_right_side_medium_to_behind_medium_R
+              - medium_heavy_one_hand_walk_ff_start_270_R
+              - medium_heavy_two_hands_front_high_to_right_side_high_R
+              - medium_heavy_two_hands_front_low_to_front_high_R
+              - medium_heavy_two_hands_pick_up_front_high_R
+              - medium_heavy_two_hands_pick_up_right_side_low_R
+              - medium_light_two_hands_behind_high_to_behind_medium_R
+              - medium_light_two_hands_behind_high_to_front_high_R
+              - medium_light_two_hands_front_low_to_front_high_R
+              - medium_light_two_hands_front_low_to_front_low_R
+              - medium_light_two_hands_front_medium_to_right_side_medium_R
+              - medium_light_two_hands_pick_up_front_high_R
+              - medium_light_two_hands_right_side_medium_to_right_side_medium_R
+              - mid_horizontal_handle_vertical_lever_over_back
+              - mid_low_horizontal_handle_vertical_lever_under_front
+              - mid_vertical_handle_vertical_lever_down
+              - neutral_dancecard_idle_turn
+              - neutral_item_pick_up_floor_R
+              - neutral_item_pick_up_table_R
+              - outside_door_handle_left_side_open_walk_turn_switch_hand_close_R
+              - outside_door_knob_left_side_pull_aggresively_R
+              - outside_door_knob_left_side_shut_R
+              - outside_door_knob_right_side_open_full_R
+              - painful_stand_on_stop_walk_ff_270_R
+              - pass_beer_R_opt_2
+              - patches_crouch_R
+              - point_dir_horizontal_right_hand_head_270_R_turn_jump_270_R_jog_ff_start_315_R
+              - point_laugh_head_arm_360_R
+              - pointing_to_the_judge_stadium
+              - pull_shoulder_180_walk_R
+              - rapture_R
+              - shadow_boxing_R
+              - small_heavy_one_hand_behind_high_to_behind_high_R
+              - small_heavy_one_hand_behind_high_to_behind_medium_R
+              - small_heavy_one_hand_behind_medium_to_behind_low_R
+              - small_heavy_one_hand_front_medium_to_front_low_R
+              - small_heavy_two_hands_front_low_to_front_medium_R
+              - small_heavy_two_hands_pick_up_behind_medium_R
+              - small_heavy_two_hands_turn_walk_360_R
+              - small_light_one_hand_behind_low_to_behind_medium_R
+              - small_light_one_hand_behind_medium_to_behind_medium_R
+              - small_light_one_hand_front_medium_to_right_side_medium_R
+              - small_light_one_hand_put_down_behind_high_R
+              - small_light_one_hand_walk_ff_start_360_R
+              - small_light_two_hands_behind_low_to_front_low_R
+              - small_light_two_hands_pick_up_behind_medium_R
+              - street_avoid_obstacle_180_walk_R
+              - street_crowd_talking_cellphone_R
+              - take_snuff_R
+              - throw_trash_to_the_bin_R
+              - turn_jog_360_R
+              - turn_jump_135
+              - walk_arc_ccw_stop_L
+              - walk_arc_cw_start_R
+              - walk_ff_loop_180_R_slow
+              - walk_ff_start_225_R
+              - walk_the_dog_turn_045_R
+              - wander_R
+              - warm_up_core
+              - watering_plants_360_high_R
+              - watering_plants_low_R
+              - watering_plants_low_walk_ff_start_270_R
+              - wave_right_hand_090_R_turn_walk_270_R_walk_ff_stop_315_R
+              - zippo_light_cigarette_start_R
+          long_horizon: {}
+          expect_library:
+            clips: 95538
+            frames: 33772716
+          frame_storage: fk
+          frame_table: buffer
+          start_draw: two_stage
+          chain_draw:
+            chain_s: 150.0
+            room_half_m: 5.0
+            min_piece_s: 2.0
+            hold_share: 0.5
+            hold_s:
+            - 0.5
+            - 2.0
+            blend_s: 1.0
+            min_tail_s: 3.0
+            max_same_in_a_row: 2
+            candidates: 32
+            max_pieces: 48
+            block_frames: 15
+            draw_budget: 256
+            piece_s:
+            - 3.0
+            - 12.0
+            category_weights: hours
+            motion_weights: duration
+            expect_categories:
+            - bc00
+            - bc01
+            - bc02
+            - bc03
+            - bc04
+            - bc05
+            - bc06
+            - bc07
+            - bc08
+            - bc09
+            - bc10
+            category_share:
+              bc01: 0.42
+              bc02: 0.08
+          free_target:
+            clearance_m: 0.7
+            keep_speed: true
+            exit_mps: 0.5
+            mask_m: 0.05
+            rebase_to_robot: true
+            odometer_reference: true
+          path_obstacles:
+            per_s: 0.02
+            min_count: 1
+            in_path_share: 0.5
+            clearance_m:
+            - 0.3
+            - 1.0
+            body_radius_m: 0.35
+            start_gap_m: 1.5
+            min_delay_s: 3.0
+            tail_s: 1.0
+            min_box_gap_m: 1.2
+            walk_speed_mps: 0.3
+            anchor_candidates: 8
+            path_stride: 10
+            met_after_s: 1.0
+            detour_window_s: 2.0
+            start_gap_move: true
+            detour_net: true
+            families:
+            - name: short_wall
+              weight: 0.2
+              lo:
+              - 0.6
+              - 0.1
+              - 0.8
+              hi:
+              - 1.2
+              - 0.25
+              - 1.5
+              wall: true
+            - name: box
+              weight: 0.4
+              lo:
+              - 0.3
+              - 0.3
+              - 0.3
+              hi:
+              - 0.5
+              - 0.5
+              - 0.6
+              wall: false
+            room:
+              density_per_m2:
+              - 0.1875
+              - 0.5
+              objects: 60
+              candidates: 8
+              margin_m: 1.5
+              min_half_m: 2.5
+              object_gap_m: 0.3
+              near_m: 1.0
+              yaw: uniform
+              contact_free: true
+              draw_budget: 256
+              render_keep: 24
+              empty_share: 0.25
+              landmark_share: 0.25
+              table_share: 0.2
+              stack_share: 0.15
+              stairs_share: 0.1
+              overhang_share: 0.1
+            seen_first:
+              view_s: 0.5
+              lead_s: 1.0
+              sample_s: 0.25
+              view_budget: 32
+              hidden_first_share: 1.0
+              return_first_share: 1.0
+              return_mix:
+              - - 5
+                - 3
+              - - 15
+                - 3
+              - - 30
+                - 2
+              - - 60
+                - 2
+              - - 120
+                - 1
+          far_start:
+            share: 0.25
+            min_m: 2.0
+            max_m: 5.0
+          start_yaw_anchor: true
+          gyro_bias_deg_s:
+          - 0.0
+          - 0.0
+          - 0.0
+          gyro_bias_range_deg_s:
+          - 0.1
+          - 0.1
+          - 0.1
+          gear_ring:
+            f_sag_hz:
+            - 23.0
+            - 33.0
+            f_lat_hz:
+            - 33.0
+            - 43.0
+            zeta_sag:
+            - 0.22
+            - 0.65
+            zeta_lat:
+            - 0.16
+            - 0.48
+            amp_sag: 4.2
+            amp_lat: 5.0
+            k_ep:
+            - 0.3
+            - 1.6
+            free_share: 0.1
+            sigma: 0.5
+            p_pos:
+            - 0.6
+            - 0.85
+            beta:
+            - 0.0
+            - 0.6
+            gamma:
+            - 0.0
+            - 0.4
+            v_ref: 1.3
+            gain_hip_pitch: -0.42
+            gain_ankle_pitch: 0.9
+            gain_hip_yaw: 0.4
+            gain_hip_roll: 0.2
+            gain_jitter:
+            - 0.7
+            - 1.3
+            on_n: 10.0
+            min_air_substeps: 20
+            play_substeps: 4
+            pd_reads_ring: false
+  reset_terms:
+    motion_command:
+      func: holosoma.managers.command.terms.wbt:MotionCommand
+      params: {}
+  step_terms:
+    motion_command:
+      func: holosoma.managers.command.terms.wbt:MotionCommand
+      params: {}
+curriculum:
+  params:
+    num_compute_average_epl: 1000
+  setup_terms:
+    average_episode_tracker:
+      func: holosoma.managers.curriculum.terms.locomotion:AverageEpisodeLengthTracker
+      params: {}
+  reset_terms: {}
+  step_terms: {}
+robot:
+  num_bodies: 32
+  dof_obs_size: 29
+  algo_obs_dim_dict: {}
+  actions_dim: 29
+  policy_obs_dim: -1
+  critic_obs_dim: -1
+  contact_pairs_multiplier: 16
+  key_bodies:
+  - left_foot_contact_point
+  - right_foot_contact_point
+  num_feet: 2
+  foot_body_name: ankle_roll_link
+  foot_height_name: foot_contact_point
+  knee_name: knee_link
+  torso_name: torso_link
+  dof_names:
+  - left_hip_pitch_joint
+  - left_hip_roll_joint
+  - left_hip_yaw_joint
+  - left_knee_joint
+  - left_ankle_pitch_joint
+  - left_ankle_roll_joint
+  - right_hip_pitch_joint
+  - right_hip_roll_joint
+  - right_hip_yaw_joint
+  - right_knee_joint
+  - right_ankle_pitch_joint
+  - right_ankle_roll_joint
+  - waist_yaw_joint
+  - waist_roll_joint
+  - waist_pitch_joint
+  - left_shoulder_pitch_joint
+  - left_shoulder_roll_joint
+  - left_shoulder_yaw_joint
+  - left_elbow_joint
+  - left_wrist_roll_joint
+  - left_wrist_pitch_joint
+  - left_wrist_yaw_joint
+  - right_shoulder_pitch_joint
+  - right_shoulder_roll_joint
+  - right_shoulder_yaw_joint
+  - right_elbow_joint
+  - right_wrist_roll_joint
+  - right_wrist_pitch_joint
+  - right_wrist_yaw_joint
+  upper_dof_names:
+  - waist_yaw_joint
+  - waist_roll_joint
+  - waist_pitch_joint
+  - left_shoulder_pitch_joint
+  - left_shoulder_roll_joint
+  - left_shoulder_yaw_joint
+  - left_elbow_joint
+  - left_wrist_roll_joint
+  - left_wrist_pitch_joint
+  - left_wrist_yaw_joint
+  - right_shoulder_pitch_joint
+  - right_shoulder_roll_joint
+  - right_shoulder_yaw_joint
+  - right_elbow_joint
+  - right_wrist_roll_joint
+  - right_wrist_pitch_joint
+  - right_wrist_yaw_joint
+  upper_left_arm_dof_names:
+  - left_shoulder_pitch_joint
+  - left_shoulder_roll_joint
+  - left_shoulder_yaw_joint
+  - left_elbow_joint
+  - left_wrist_roll_joint
+  - left_wrist_pitch_joint
+  - left_wrist_yaw_joint
+  upper_right_arm_dof_names:
+  - right_shoulder_pitch_joint
+  - right_shoulder_roll_joint
+  - right_shoulder_yaw_joint
+  - right_elbow_joint
+  - right_wrist_roll_joint
+  - right_wrist_pitch_joint
+  - right_wrist_yaw_joint
+  lower_dof_names:
+  - left_hip_pitch_joint
+  - left_hip_roll_joint
+  - left_hip_yaw_joint
+  - left_knee_joint
+  - left_ankle_pitch_joint
+  - left_ankle_roll_joint
+  - right_hip_pitch_joint
+  - right_hip_roll_joint
+  - right_hip_yaw_joint
+  - right_knee_joint
+  - right_ankle_pitch_joint
+  - right_ankle_roll_joint
+  has_torso: true
+  has_upper_body_dof: true
+  left_ankle_dof_names:
+  - left_ankle_pitch_joint
+  - left_ankle_roll_joint
+  right_ankle_dof_names:
+  - right_ankle_pitch_joint
+  - right_ankle_roll_joint
+  knee_dof_names:
+  - left_knee_joint
+  - right_knee_joint
+  hips_dof_names:
+  - left_hip_pitch_joint
+  - left_hip_roll_joint
+  - left_hip_yaw_joint
+  - right_hip_pitch_joint
+  - right_hip_roll_joint
+  - right_hip_yaw_joint
+  dof_pos_lower_limit_list:
+  - -2.5307
+  - -0.5236
+  - -2.7576
+  - -0.087267
+  - -0.87267
+  - -0.2618
+  - -2.5307
+  - -2.9671
+  - -2.7576
+  - -0.087267
+  - -0.87267
+  - -0.2618
+  - -2.618
+  - -0.52
+  - -0.52
+  - -3.0892
+  - -1.5882
+  - -2.618
+  - -1.0472
+  - -1.972222054
+  - -1.61443
+  - -1.61443
+  - -3.0892
+  - -2.2515
+  - -2.618
+  - -1.0472
+  - -1.972222054
+  - -1.61443
+  - -1.61443
+  dof_pos_upper_limit_list:
+  - 2.8798
+  - 2.9671
+  - 2.7576
+  - 2.8798
+  - 0.5236
+  - 0.2618
+  - 2.8798
+  - 0.5236
+  - 2.7576
+  - 2.8798
+  - 0.5236
+  - 0.2618
+  - 2.618
+  - 0.52
+  - 0.52
+  - 2.6704
+  - 2.2515
+  - 2.618
+  - 2.0944
+  - 1.972222054
+  - 1.61443
+  - 1.61443
+  - 2.6704
+  - 1.5882
+  - 2.618
+  - 2.0944
+  - 1.972222054
+  - 1.61443
+  - 1.61443
+  dof_vel_limit_list:
+  - 32.0
+  - 20.0
+  - 32.0
+  - 20.0
+  - 37.0
+  - 37.0
+  - 32.0
+  - 20.0
+  - 32.0
+  - 20.0
+  - 37.0
+  - 37.0
+  - 32.0
+  - 37.0
+  - 37.0
+  - 37.0
+  - 37.0
+  - 37.0
+  - 37.0
+  - 37.0
+  - 22.0
+  - 22.0
+  - 37.0
+  - 37.0
+  - 37.0
+  - 37.0
+  - 37.0
+  - 22.0
+  - 22.0
+  dof_effort_limit_list:
+  - 88.0
+  - 139.0
+  - 88.0
+  - 139.0
+  - 50.0
+  - 50.0
+  - 88.0
+  - 139.0
+  - 88.0
+  - 139.0
+  - 50.0
+  - 50.0
+  - 88.0
+  - 50.0
+  - 50.0
+  - 25.0
+  - 25.0
+  - 25.0
+  - 25.0
+  - 25.0
+  - 5.0
+  - 5.0
+  - 25.0
+  - 25.0
+  - 25.0
+  - 25.0
+  - 25.0
+  - 5.0
+  - 5.0
+  dof_armature_list:
+  - 0.01017752
+  - 0.025101925
+  - 0.01017752
+  - 0.025101925
+  - 0.00721945
+  - 0.00721945
+  - 0.01017752
+  - 0.025101925
+  - 0.01017752
+  - 0.025101925
+  - 0.00721945
+  - 0.00721945
+  - 0.01017752
+  - 0.00721945
+  - 0.00721945
+  - 0.003609725
+  - 0.003609725
+  - 0.003609725
+  - 0.003609725
+  - 0.003609725
+  - 0.00425
+  - 0.00425
+  - 0.003609725
+  - 0.003609725
+  - 0.003609725
+  - 0.003609725
+  - 0.003609725
+  - 0.00425
+  - 0.00425
+  dof_joint_friction_list:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  body_names:
+  - pelvis
+  - left_hip_pitch_link
+  - left_hip_roll_link
+  - left_hip_yaw_link
+  - left_knee_link
+  - left_ankle_pitch_link
+  - left_ankle_roll_link
+  - left_foot_contact_point
+  - right_hip_pitch_link
+  - right_hip_roll_link
+  - right_hip_yaw_link
+  - right_knee_link
+  - right_ankle_pitch_link
+  - right_ankle_roll_link
+  - right_foot_contact_point
+  - waist_yaw_link
+  - waist_roll_link
+  - torso_link
+  - left_shoulder_pitch_link
+  - left_shoulder_roll_link
+  - left_shoulder_yaw_link
+  - left_elbow_link
+  - left_wrist_roll_link
+  - left_wrist_pitch_link
+  - left_wrist_yaw_link
+  - right_shoulder_pitch_link
+  - right_shoulder_roll_link
+  - right_shoulder_yaw_link
+  - right_elbow_link
+  - right_wrist_roll_link
+  - right_wrist_pitch_link
+  - right_wrist_yaw_link
+  terminate_after_contacts_on:
+  - pelvis
+  - shoulder
+  - hip
+  penalize_contacts_on:
+  - pelvis
+  - shoulder
+  - hip
+  init_state:
+    pos:
+    - 0.0
+    - 0.0
+    - 0.76
+    rot:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    lin_vel:
+    - 0.0
+    - 0.0
+    - 0.0
+    ang_vel:
+    - 0.0
+    - 0.0
+    - 0.0
+    default_joint_angles:
+      left_hip_pitch_joint: -0.312
+      left_hip_roll_joint: 0.0
+      left_hip_yaw_joint: 0.0
+      left_knee_joint: 0.669
+      left_ankle_pitch_joint: -0.363
+      left_ankle_roll_joint: 0.0
+      right_hip_pitch_joint: -0.312
+      right_hip_roll_joint: 0.0
+      right_hip_yaw_joint: 0.0
+      right_knee_joint: 0.669
+      right_ankle_pitch_joint: -0.363
+      right_ankle_roll_joint: 0.0
+      waist_yaw_joint: 0.0
+      waist_roll_joint: 0.0
+      waist_pitch_joint: 0.0
+      left_shoulder_pitch_joint: 0.2
+      left_shoulder_roll_joint: 0.2
+      left_shoulder_yaw_joint: 0.0
+      left_elbow_joint: 0.6
+      left_wrist_roll_joint: 0.0
+      left_wrist_pitch_joint: 0.0
+      left_wrist_yaw_joint: 0.0
+      right_shoulder_pitch_joint: 0.2
+      right_shoulder_roll_joint: -0.2
+      right_shoulder_yaw_joint: 0.0
+      right_elbow_joint: 0.6
+      right_wrist_roll_joint: 0.0
+      right_wrist_pitch_joint: 0.0
+      right_wrist_yaw_joint: 0.0
+  randomize_link_body_names:
+  - pelvis
+  - left_hip_yaw_link
+  - left_hip_roll_link
+  - left_hip_pitch_link
+  - left_knee_link
+  - right_hip_yaw_link
+  - right_hip_roll_link
+  - right_hip_pitch_link
+  - right_knee_link
+  control:
+    control_type: P
+    stiffness:
+      hip_yaw: 40.179238471
+      hip_roll: 99.098427777
+      hip_pitch: 40.179238471
+      knee: 99.098427777
+      ankle_pitch: 28.501246196
+      ankle_roll: 28.501246196
+      waist_yaw: 40.179238471
+      waist_roll: 28.501246196
+      waist_pitch: 28.501246196
+      shoulder_pitch: 14.250623098
+      shoulder_roll: 14.250623098
+      shoulder_yaw: 14.250623098
+      elbow: 14.250623098
+      wrist_roll: 14.250623098
+      wrist_pitch: 16.778327481
+      wrist_yaw: 16.778327481
+    damping:
+      hip_yaw: 2.557889765
+      hip_roll: 6.308801854
+      hip_pitch: 2.557889765
+      knee: 6.308801854
+      ankle_pitch: 1.814445687
+      ankle_roll: 1.814445687
+      waist_yaw: 2.557889765
+      waist_roll: 1.814445687
+      waist_pitch: 1.814445687
+      shoulder_pitch: 0.907222843
+      shoulder_roll: 0.907222843
+      shoulder_yaw: 0.907222843
+      elbow: 0.907222843
+      wrist_roll: 0.907222843
+      wrist_pitch: 1.068141502
+      wrist_yaw: 1.068141502
+    action_scale: 0.25
+    action_clip_value: 100.0
+    clip_actions: true
+    clip_torques: true
+    action_scales_by_effort_limit_over_p_gain: true
+    action_scale_floor: 0.0
+    residual_to_reference: true
+    residual_to_reference_joints:
+    - shoulder
+    - elbow
+    - wrist
+  asset:
+    asset_root: '@holosoma/data/robots'
+    collapse_fixed_joints: true
+    replace_cylinder_with_capsule: true
+    flip_visual_attachments: false
+    armature: 0.001
+    thickness: 0.01
+    urdf_file: g1/g1_29dof.urdf
+    usd_file: null
+    xml_file: g1/g1_29dof.xml
+    robot_type: g1_29dof
+    enable_self_collisions: false
+    default_dof_drive_mode: 3
+    fix_base_link: false
+    mesh_root: null
+    disable_gravity: null
+    link_physics:
+      mass: null
+      density: null
+      physx:
+        linear_damping: 0.0
+        angular_damping: 0.0
+        max_linear_velocity: 1000.0
+        max_angular_velocity: 1000.0
+      isaacgym: null
+      isaacsim: null
+      mujoco: null
+  bridge:
+    sdk_type: unitree
+    motor_type: serial
+  waist_dof_names:
+  - waist_yaw_joint
+  - waist_roll_joint
+  - waist_pitch_joint
+  waist_yaw_dof_name: waist_yaw_joint
+  waist_roll_dof_name: waist_roll_joint
+  waist_pitch_dof_name: waist_pitch_joint
+  arm_dof_names:
+  - left_shoulder_pitch_joint
+  - left_shoulder_roll_joint
+  - left_shoulder_yaw_joint
+  - left_elbow_joint
+  - left_wrist_roll_joint
+  - left_wrist_pitch_joint
+  - left_wrist_yaw_joint
+  - right_shoulder_pitch_joint
+  - right_shoulder_roll_joint
+  - right_shoulder_yaw_joint
+  - right_elbow_joint
+  - right_wrist_roll_joint
+  - right_wrist_pitch_joint
+  - right_wrist_yaw_joint
+  left_arm_dof_names:
+  - left_shoulder_pitch_joint
+  - left_shoulder_roll_joint
+  - left_shoulder_yaw_joint
+  - left_elbow_joint
+  - left_wrist_roll_joint
+  - left_wrist_pitch_joint
+  - left_wrist_yaw_joint
+  right_arm_dof_names:
+  - right_shoulder_pitch_joint
+  - right_shoulder_roll_joint
+  - right_shoulder_yaw_joint
+  - right_elbow_joint
+  - right_wrist_roll_joint
+  - right_wrist_pitch_joint
+  - right_wrist_yaw_joint
+  symmetry_joint_names:
+    left_hip_pitch_joint: right_hip_pitch_joint
+    left_hip_roll_joint: right_hip_roll_joint
+    left_hip_yaw_joint: right_hip_yaw_joint
+    left_knee_joint: right_knee_joint
+    left_ankle_pitch_joint: right_ankle_pitch_joint
+    left_ankle_roll_joint: right_ankle_roll_joint
+    right_hip_pitch_joint: left_hip_pitch_joint
+    right_hip_roll_joint: left_hip_roll_joint
+    right_hip_yaw_joint: left_hip_yaw_joint
+    right_knee_joint: left_knee_joint
+    right_ankle_pitch_joint: left_ankle_pitch_joint
+    right_ankle_roll_joint: left_ankle_roll_joint
+    left_shoulder_pitch_joint: right_shoulder_pitch_joint
+    left_shoulder_roll_joint: right_shoulder_roll_joint
+    left_shoulder_yaw_joint: right_shoulder_yaw_joint
+    left_elbow_joint: right_elbow_joint
+    left_wrist_roll_joint: right_wrist_roll_joint
+    left_wrist_pitch_joint: right_wrist_pitch_joint
+    left_wrist_yaw_joint: right_wrist_yaw_joint
+    right_shoulder_pitch_joint: left_shoulder_pitch_joint
+    right_shoulder_roll_joint: left_shoulder_roll_joint
+    right_shoulder_yaw_joint: left_shoulder_yaw_joint
+    right_elbow_joint: left_elbow_joint
+    right_wrist_roll_joint: left_wrist_roll_joint
+    right_wrist_pitch_joint: left_wrist_pitch_joint
+    right_wrist_yaw_joint: left_wrist_yaw_joint
+    waist_yaw_joint: waist_yaw_joint
+    waist_roll_joint: waist_roll_joint
+    waist_pitch_joint: waist_pitch_joint
+  flip_sign_joint_names:
+  - left_hip_roll_joint
+  - left_hip_yaw_joint
+  - right_hip_roll_joint
+  - right_hip_yaw_joint
+  - left_ankle_roll_joint
+  - right_ankle_roll_joint
+  - waist_roll_joint
+  - waist_yaw_joint
+  - left_shoulder_roll_joint
+  - left_shoulder_yaw_joint
+  - right_shoulder_roll_joint
+  - right_shoulder_yaw_joint
+  - left_wrist_roll_joint
+  - left_wrist_yaw_joint
+  - right_wrist_roll_joint
+  - right_wrist_yaw_joint
+  apply_dof_armature_in_isaacgym: true
+  knee_joint_min_threshold: 0.2
+  lidar_height_offset: 0.5
+  soft_dof_pos_limit: 0.95
+  termination_close_to_dof_pos_limit: 0.98
+logger:
+  type: disabled
+  video:
+    enabled: false
+    interval: 16
+    width: 640
+    height: 360
+    playback_rate: 1.0
+    output_format: h264
+    save_dir: logs/videos
+    upload_to_wandb: false
+    show_command_overlay: true
+    record_env_id: 0
+    camera:
+      type: cartesian
+      offset:
+      - 2.0
+      - 2.0
+      - 1.0
+      target_offset:
+      - 0.0
+      - 0.0
+      - 0.3
+      smoothing: 0.95
+      tracking_body_name: auto
+    use_recording_thread: false
+    recording_thread_fps: 30.0
+    recording_queue_size: 100
+    vertical_fov: 45.0
+  headless_recording: false
+  base_dir: logs/train
+nightly:
+  iterations: 8000
+  metrics:
+    Episode/rew_motion_global_ref_position_error_exp:
+    - 0.3
+    - inf
+    Episode/rew_motion_global_ref_orientation_error_exp:
+    - 0.4
+    - inf
+    Episode/rew_motion_relative_body_position_error_exp:
+    - 0.85
+    - inf
+    Episode/rew_motion_relative_body_orientation_error_exp:
+    - 0.7
+    - inf
+    Episode/rew_motion_global_body_lin_vel:
+    - 0.6
+    - inf
+    Episode/rew_motion_global_body_ang_vel:
+    - 0.45
+    - inf
+eval_overrides:
+  headless: false
+  num_envs: 1
+  disable_logger: true
+  max_episode_length_s: 100000.0
+  randomize_tiles: false
+  xy_offset_range: 0.0
+robot_profile: g1_29dof

@@ -1,0 +1,18 @@
+{
+ "kind": "box_set",
+ "method": "The 93 cm cardboard box alone. Half sizes are depth, width and height.",
+ "units": "half sizes m, masses kg",
+ "half_sizes": [
+  [
+   0.2025,
+   0.21,
+   0.465
+  ]
+ ],
+ "mass_ranges": [
+  [
+   1.5,
+   4.5
+  ]
+ ]
+}

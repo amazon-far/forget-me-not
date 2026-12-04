@@ -1,0 +1,27 @@
+{
+ "kind": "box_set",
+ "method": "Two tall cardboard boxes, 124 cm and 93 cm high. Half sizes are depth, width and height.",
+ "units": "half sizes m, masses kg",
+ "half_sizes": [
+  [
+   0.205,
+   0.2075,
+   0.62
+  ],
+  [
+   0.2025,
+   0.21,
+   0.465
+  ]
+ ],
+ "mass_ranges": [
+  [
+   2.0,
+   5.5
+  ],
+  [
+   1.5,
+   4.5
+  ]
+ ]
+}

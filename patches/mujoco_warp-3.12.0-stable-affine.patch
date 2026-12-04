@@ -1,0 +1,15 @@
+--- a/_src/collision_gjk.py
++++ b/_src/collision_gjk.py
+@@ -775,6 +775,12 @@
+ 
+ @wp.func
+ def _tri_affine_coord(v1: wp.vec3, v2: wp.vec3, v3: wp.vec3, p: wp.vec3) -> wp.vec3:
++  # Use local coordinates to avoid cancellation for small triangles far from the origin.
++  v1 = v1 - v3
++  v2 = v2 - v3
++  p = p - v3
++  v3 = wp.vec3(0.0)
++
+   # compute minors as in S2D
+   M_14 = v2[1] * v3[2] - v2[2] * v3[1] - v1[1] * v3[2] + v1[2] * v3[1] + v1[1] * v2[2] - v1[2] * v2[1]
+   M_24 = v2[0] * v3[2] - v2[2] * v3[0] - v1[0] * v3[2] + v1[2] * v3[0] + v1[0] * v2[2] - v1[2] * v2[0]
